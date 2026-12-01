@@ -177,7 +177,7 @@ function applyDecoy(s) {
 
   if (!s || s === "None" || !selected) {
     document.title = "Cherri";
-    if (favicon) favicon.href = "/assets/img/fav.png";
+    if (favicon) favicon.href = "assets/img/fav.png";
     return;
   }
   document.title = selected.title;
@@ -237,8 +237,8 @@ document.addEventListener("themeUpdated", (e) => {
   if (!link) return;
   link.href =
     theme !== "default"
-      ? `/assets/css/themes/${theme}.css`
-      : "/assets/css/colors.css";
+      ? `assets/css/themes/${theme}.css`
+      : "assets/css/colors.css";
 });
 
 window.addEventListener("load", () => {

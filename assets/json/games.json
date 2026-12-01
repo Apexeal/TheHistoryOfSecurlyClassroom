@@ -2,56 +2,56 @@
   {
     "name": "Cool Math Games",
     "url": "https://www.coolmathgames.com",
-    "img": "/assets/img/apps/coolmath.png"
+    "img": "assets/img/apps/coolmath.png"
   },
   {
     "name": "CrazyGames",
     "url": "https://www.crazygames.com",
-    "img": "/assets/img/apps/crazygames.png"
+    "img": "assets/img/apps/crazygames.png"
   },
   {
     "name": "Poki",
     "url": "https://poki.com",
-    "img": "/assets/img/apps/poki.png"
+    "img": "assets/img/apps/poki.png"
   },
   {
     "name": "Chess.com",
     "url": "https://www.chess.com",
-    "img": "/assets/img/apps/chess.png"
+    "img": "assets/img/apps/chess.png"
   },
   {
     "name": "Scratch",
     "url": "https://scratch.mit.edu",
-    "img": "/assets/img/apps/scratch.webp"
+    "img": "assets/img/apps/scratch.webp"
   },
   {
     "name": "Y8 Games",
     "url": "https://www.y8.com",
-    "img": "/assets/img/apps/y8.png"
+    "img": "assets/img/apps/y8.png"
   },
   {
     "name": "2048",
     "url": "https://play2048.co",
-    "img": "/assets/img/fav.png"
+    "img": "assets/img/fav.png"
   },
   {
     "name": "GeForce NOW",
     "url": "https://play.geforcenow.com/mall/",
-    "img": "/assets/img/apps/geforce-now.png"
+    "img": "assets/img/apps/geforce-now.png"
   },
   {
     "name": "now.gg",
     "url": "https://now.gg",
-    "img": "/assets/img/apps/nowgg.png"
+    "img": "assets/img/apps/nowgg.png"
   },
   {
     "name": "Easyfun.gg",
     "url": "https://easyfun.gg",
-    "img": "/assets/img/apps/efgg.png"
+    "img": "assets/img/apps/efgg.png"
   },
   {
     "name": "Cloudmoon Web",
     "url": "https://web.cloudmoonapp.com",
-    "img": "/assets/img/apps/cmw.png"
+    "img": "assets/img/apps/cmw.png"
   }
 ]

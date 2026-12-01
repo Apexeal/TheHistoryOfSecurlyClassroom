@@ -8,12 +8,12 @@
   <meta name="description" content="Cherri web portal with customizable themes, tab cloaking, and an integrated web proxy.">
   <meta property="og:title" content="Cherri">
   <meta property="og:description" content="Cherri web portal with customizable themes, tab cloaking, and an integrated web proxy.">
-  <link id="tabIcon" rel="icon" type="image/png" href="/assets/img/fav.png">
-  <link id="css-theme-link" rel="stylesheet" href="/assets/css/colors.css">
-  <link rel="stylesheet" href="/assets/css/font.css">
-  <link rel="stylesheet" href="/assets/css/dropdown.css">
-  <link rel="stylesheet" href="/assets/css/t.css">
-  <link rel="stylesheet" href="/assets/icons/fonts/remixicon.css">
+  <link id="tabIcon" rel="icon" type="image/png" href="assets/img/fav.png">
+  <link id="css-theme-link" rel="stylesheet" href="assets/css/colors.css">
+  <link rel="stylesheet" href="assets/css/font.css">
+  <link rel="stylesheet" href="assets/css/dropdown.css">
+  <link rel="stylesheet" href="assets/css/t.css">
+  <link rel="stylesheet" href="assets/icons/fonts/remixicon.css">
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -431,6 +431,39 @@
       opacity: 0.8;
     }
 
+    .proxy-server-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .proxy-server-form input {
+      flex: 1;
+      min-width: 160px;
+      background: var(--bg);
+      border: 1px solid var(--border-3);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--bright-text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .proxy-server-form input:focus {
+      border-color: var(--accent);
+    }
+
+    .proxy-server-form button {
+      background: var(--accent);
+      color: var(--bright-text);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     /* Integrated Proxy Browser */
     .browser-toolbar {
       display: flex;
@@ -637,7 +670,7 @@
   <div class="shell">
     <aside class="sidebar">
       <div class="brand">
-        <img src="/assets/img/fav.png" alt="Cherri logo">
+        <img src="assets/img/fav.png" alt="Cherri logo">
         <span class="brand-name">cherri</span>
       </div>
 
@@ -669,7 +702,7 @@
 
       <div class="sidebar-footer">
         <span id="activeThemeLabel">Theme: default</span>
-        <a href="/"><i class="ri-arrow-left-line"></i> Back to Wikeperida</a>
+        <a href="./"><i class="ri-arrow-left-line"></i> Back to Wikeperida</a>
       </div>
     </aside>
 
@@ -677,7 +710,7 @@
       <!-- HOME VIEW -->
       <section id="view-home" class="view active">
         <div class="hero">
-          <img class="hero-logo" src="/assets/img/fav.png" alt="Cherri">
+          <img class="hero-logo" src="assets/img/fav.png" alt="Cherri">
           <h1>cherri</h1>
           <div id="splash">loading...</div>
 
@@ -793,7 +826,7 @@
         <div class="section-header">
           <div class="section-title">
             <h2>Settings</h2>
-            <p>Customize theme, search engine, and tab cloaking</p>
+            <p>Customize theme, search engine, tab cloaking, and proxy backend</p>
           </div>
         </div>
 
@@ -827,22 +860,31 @@
 
           <div class="settings-card">
             <h3>Proxy Mode</h3>
-            <p>Built-in server-side proxy transport.</p>
+            <p>Built-in server-side or static relay transport.</p>
             <div class="backend-selector">
               <div class="backend-selected">Server Proxy</div>
               <div class="backend-options"></div>
             </div>
+          </div>
+
+          <div class="settings-card">
+            <h3>Proxy Server URL (For GitHub Pages)</h3>
+            <p>GitHub Pages only serves static files. If you host <code>server.js</code> on Render, Railway, or locally, paste its URL here (leave blank when running on Node).</p>
+            <form id="proxyServerForm" class="proxy-server-form">
+              <input id="proxyServerInput" type="url" placeholder="https://your-node-server.onrender.com">
+              <button type="submit">Save</button>
+            </form>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <script src="/assets/js/colors.js"></script>
-  <script src="/assets/js/t.js"></script>
-  <script src="/assets/js/splash.js"></script>
-  <script src="/assets/js/dropdown.js"></script>
-  <script src="/assets/js/lib/particles.js"></script>
+  <script src="assets/js/colors.js"></script>
+  <script src="assets/js/t.js"></script>
+  <script src="assets/js/splash.js"></script>
+  <script src="assets/js/dropdown.js"></script>
+  <script src="assets/js/lib/particles.js"></script>
   <script>
     let allGames = [];
     let allApps = [];
@@ -861,6 +903,35 @@
     const browserReloadBtn = document.getElementById('browserReloadBtn');
     const browserActiveDot = document.getElementById('browserActiveDot');
     const mainArea = document.getElementById('mainArea');
+    const proxyServerInput = document.getElementById('proxyServerInput');
+
+    function escapeHtmlClient(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getProxyServerBase() {
+      const saved = (localStorage.getItem('cherri_proxyServer') || '').trim().replace(/\/+$/, '');
+      if (!saved) return '';
+      try {
+        const u = new URL(saved);
+        if (u.protocol === 'http:' || u.protocol === 'https:') {
+          return u.origin + u.pathname.replace(/\/+$/, '');
+        }
+      } catch {
+        // Ignore invalid custom URL
+      }
+      return '';
+    }
+
+    function isStaticHostEnv() {
+      const host = window.location.hostname.toLowerCase();
+      return host.endsWith('.github.io') || window.location.protocol === 'file:';
+    }
 
     function switchView(viewName) {
       document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -905,6 +976,197 @@
       browserReloadBtn.disabled = proxyHistoryIdx < 0;
     }
 
+    function rewriteStaticHtml(html, baseUrl) {
+      const resolveAbs = (rawRef) => {
+        const decoded = rawRef
+          .replace(/&amp;/gi, '&')
+          .replace(/&#38;/gi, '&')
+          .trim();
+        if (!decoded || decoded.startsWith('#') || /^(javascript|mailto|tel|data|blob|about):/i.test(decoded)) {
+          return rawRef;
+        }
+        try {
+          return new URL(decoded, baseUrl).toString();
+        } catch {
+          return rawRef;
+        }
+      };
+
+      let out = html
+        .replace(/<meta[^>]+http-equiv\s*=\s*(["']?)(?:Content-Security-Policy|X-Frame-Options)\1[^>]*>/gi, '')
+        .replace(/\s+(?:integrity|nonce)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+
+      out = out.replace(
+        /(\s(?:href|src|action|poster|data-src)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi,
+        (m, prefix, dq, sq, uq) => {
+          const val = dq ?? sq ?? uq ?? '';
+          const quote = dq !== undefined ? '"' : sq !== undefined ? "'" : '"';
+          return `${prefix}${quote}${resolveAbs(val)}${quote}`;
+        }
+      );
+
+      out = out.replace(/url\(\s*(["']?)([^)"']+)\1\s*\)/gi, (m, quote, ref) => {
+        if (!ref || ref.trim().startsWith('#') || /^(data|blob):/i.test(ref.trim())) return m;
+        return `url(${quote}${resolveAbs(ref)}${quote})`;
+      });
+
+      const safeBase = JSON.stringify(baseUrl).replace(/</g, '\\u003c');
+      const shim = `<script>
+(function(){
+  var BASE = ${safeBase};
+  function sendNav(u) {
+    try {
+      window.parent.postMessage({ type: "cherri-static-nav", url: u }, "*");
+    } catch (e) {}
+  }
+  document.addEventListener("click", function(e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href");
+    if (!href || href.charAt(0) === "#" || /^(javascript|mailto|tel):/i.test(href.trim())) return;
+    try {
+      var next = new URL(href, BASE);
+      if (next.protocol === "http:" || next.protocol === "https:") {
+        e.preventDefault();
+        sendNav(next.toString());
+      }
+    } catch (err) {}
+  }, true);
+  document.addEventListener("submit", function(e) {
+    var form = e.target;
+    if (!form || form.tagName !== "FORM") return;
+    var method = (form.getAttribute("method") || "GET").toUpperCase();
+    if (method !== "GET") return;
+    e.preventDefault();
+    try {
+      var u = new URL(form.getAttribute("action") || BASE, BASE);
+      new FormData(form).forEach(function(v, k) {
+        if (typeof v === "string") u.searchParams.set(k, v);
+      });
+      sendNav(u.toString());
+    } catch (err) {}
+  }, true);
+})();
+<\/script>`;
+
+      if (/<head[^>]*>/i.test(out)) {
+        return out.replace(/<head[^>]*>/i, (tag) => `${tag}\n${shim}`);
+      }
+      return `${shim}\n${out}`;
+    }
+
+    function renderStaticSetupPage(targetUrl) {
+      const safeTarget = escapeHtmlClient(targetUrl);
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proxy Setup Needed</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101218;
+      color: #e6eaf2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .card {
+      max-width: 540px;
+      width: 100%;
+      background: #191d26;
+      border: 1px solid #2b3242;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    h1 { margin: 0 0 10px; font-size: 20px; }
+    p { margin: 0 0 14px; font-size: 14px; color: #aeb6c7; line-height: 1.55; }
+    code { background: #101218; padding: 2px 6px; border-radius: 6px; color: #8ab4f8; }
+    form { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #2b3242;
+      background: #101218;
+      color: #fff;
+      font-size: 13px;
+    }
+    button, a.btn {
+      background: #e14b6a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    a.btn-alt {
+      background: #242a38;
+      border: 1px solid #353d52;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>GitHub Pages Static Host Detected</h1>
+    <p>GitHub Pages only serves static HTML/JS files and cannot run <code>server.js</code> directly, and public CORS relays did not respond for <code>${safeTarget}</code>.</p>
+    <p>Deploy <code>server.js</code> on a Node host (Render, Railway, Fly.io, or your local server) and paste its URL below to power the proxy from GitHub Pages:</p>
+    <form id="setupForm">
+      <input id="backendUrl" type="url" placeholder="https://your-proxy-server.onrender.com" required>
+      <button type="submit">Connect Proxy</button>
+    </form>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="btn btn-alt" href="${safeTarget}" target="_top" rel="noopener noreferrer">Open Directly</a>
+    </div>
+  </div>
+  <script>
+    document.getElementById('setupForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var val = document.getElementById('backendUrl').value.trim();
+      if (val) {
+        window.parent.postMessage({ type: 'cherri-set-proxy-server', serverUrl: val, retryUrl: ${JSON.stringify(targetUrl).replace(/</g, '\\u003c')} }, '*');
+      }
+    });
+  <\/script>
+</body>
+</html>`;
+    }
+
+    async function loadViaStaticProxy(targetUrl) {
+      const relays = [
+        (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+        (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+      ];
+
+      for (const buildRelay of relays) {
+        try {
+          const res = await fetch(buildRelay(targetUrl), { signal: AbortSignal.timeout(7000) });
+          if (!res.ok) continue;
+          const html = await res.text();
+          if (html && html.length > 0) {
+            proxyFrame.removeAttribute('src');
+            proxyFrame.srcdoc = rewriteStaticHtml(html, targetUrl);
+            return;
+          }
+        } catch {
+          // Try next relay
+        }
+      }
+
+      proxyFrame.removeAttribute('src');
+      proxyFrame.srcdoc = renderStaticSetupPage(targetUrl);
+      browserProgress.classList.remove('loading');
+    }
+
     function openInProxy(rawInput, fromHistory = false) {
       const targetUrl = resolveInputToUrl(rawInput);
       if (!targetUrl) return;
@@ -934,7 +1196,20 @@
       updateBrowserNavButtons();
       switchView('browser');
 
-      proxyFrame.src = `/proxy?url=${encodeURIComponent(targetUrl)}`;
+      const customBase = getProxyServerBase();
+      if (customBase) {
+        proxyFrame.removeAttribute('srcdoc');
+        proxyFrame.src = `${customBase}/proxy?url=${encodeURIComponent(targetUrl)}`;
+        return;
+      }
+
+      if (isStaticHostEnv()) {
+        loadViaStaticProxy(targetUrl);
+        return;
+      }
+
+      proxyFrame.removeAttribute('srcdoc');
+      proxyFrame.src = `proxy?url=${encodeURIComponent(targetUrl)}`;
     }
 
     proxyFrame.addEventListener('load', () => {
@@ -942,31 +1217,58 @@
     });
 
     window.addEventListener('message', (event) => {
-      if (event.origin !== window.location.origin) return;
-      const data = event.data;
-      if (!data || data.type !== 'cherri-proxy-nav' || typeof data.url !== 'string') return;
+      const isSameOrigin = event.origin === window.location.origin;
+      const isFrameSource = event.source === proxyFrame.contentWindow;
+      if (!isSameOrigin && !isFrameSource) return;
 
-      try {
-        const u = new URL(data.url);
-        if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
-      } catch {
+      const data = event.data;
+      if (!data) return;
+
+      if (data.type === 'cherri-static-nav' && typeof data.url === 'string') {
+        openInProxy(data.url);
         return;
       }
 
-      browserUrlInput.value = data.url;
-      if (suppressNextPush) {
-        suppressNextPush = false;
-        if (proxyHistoryIdx >= 0) {
-          proxyHistory[proxyHistoryIdx] = data.url;
+      if (data.type === 'cherri-set-proxy-server' && typeof data.serverUrl === 'string') {
+        try {
+          const parsed = new URL(data.serverUrl.trim());
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            const clean = parsed.origin + parsed.pathname.replace(/\/+$/, '');
+            localStorage.setItem('cherri_proxyServer', clean);
+            if (proxyServerInput) proxyServerInput.value = clean;
+            if (typeof data.retryUrl === 'string') {
+              openInProxy(data.retryUrl, true);
+            }
+          }
+        } catch {
+          // Ignore invalid URL
         }
-      } else if (proxyHistory[proxyHistoryIdx] !== data.url) {
-        if (proxyHistoryIdx < proxyHistory.length - 1) {
-          proxyHistory.splice(proxyHistoryIdx + 1);
-        }
-        proxyHistory.push(data.url);
-        proxyHistoryIdx = proxyHistory.length - 1;
+        return;
       }
-      updateBrowserNavButtons();
+
+      if (data.type === 'cherri-proxy-nav' && typeof data.url === 'string') {
+        try {
+          const u = new URL(data.url);
+          if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
+        } catch {
+          return;
+        }
+
+        browserUrlInput.value = data.url;
+        if (suppressNextPush) {
+          suppressNextPush = false;
+          if (proxyHistoryIdx >= 0) {
+            proxyHistory[proxyHistoryIdx] = data.url;
+          }
+        } else if (proxyHistory[proxyHistoryIdx] !== data.url) {
+          if (proxyHistoryIdx < proxyHistory.length - 1) {
+            proxyHistory.splice(proxyHistoryIdx + 1);
+          }
+          proxyHistory.push(data.url);
+          proxyHistoryIdx = proxyHistory.length - 1;
+        }
+        updateBrowserNavButtons();
+      }
     });
 
     browserBackBtn.addEventListener('click', () => {
@@ -1005,6 +1307,32 @@
       openInProxy(raw);
     });
 
+    document.getElementById('proxyServerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = proxyServerInput.value.trim();
+      if (!raw) {
+        localStorage.removeItem('cherri_proxyServer');
+        if (typeof window.showToast === 'function') {
+          window.showToast('success', 'Cleared custom proxy server URL.', 'ri-checkbox-circle-line');
+        }
+        return;
+      }
+      try {
+        const u = new URL(raw);
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('Invalid protocol');
+        const clean = u.origin + u.pathname.replace(/\/+$/, '');
+        localStorage.setItem('cherri_proxyServer', clean);
+        proxyServerInput.value = clean;
+        if (typeof window.showToast === 'function') {
+          window.showToast('success', 'Saved proxy server URL!', 'ri-checkbox-circle-line');
+        }
+      } catch {
+        if (typeof window.showToast === 'function') {
+          window.showToast('error', 'Enter a valid http:// or https:// URL.', 'ri-close-circle-line');
+        }
+      }
+    });
+
     function renderGrid(containerId, items, query) {
       const container = document.getElementById(containerId);
       const q = (query || '').trim().toLowerCase();
@@ -1023,8 +1351,8 @@
         const img = document.createElement('img');
         img.loading = 'lazy';
         img.alt = item.name;
-        img.src = item.img || '/assets/img/fav.png';
-        img.onerror = () => { img.src = '/assets/img/fav.png'; };
+        img.src = item.img || 'assets/img/fav.png';
+        img.onerror = () => { img.src = 'assets/img/fav.png'; };
 
         const label = document.createElement('span');
         label.textContent = item.name;
@@ -1046,9 +1374,9 @@
     async function loadCatalogs() {
       try {
         const [gamesRes, appsRes, partnersRes] = await Promise.all([
-          fetch('/assets/json/games.json'),
-          fetch('/assets/json/apps.json'),
-          fetch('/assets/json/partners.json'),
+          fetch('assets/json/games.json'),
+          fetch('assets/json/apps.json'),
+          fetch('assets/json/partners.json'),
         ]);
         allGames = await gamesRes.json();
         allApps = await appsRes.json();
@@ -1080,9 +1408,12 @@
     window.addEventListener('DOMContentLoaded', () => {
       const savedTheme = localStorage.getItem('cherri_theme') || 'default';
       document.getElementById('activeThemeLabel').textContent = `Theme: ${savedTheme}`;
+      if (proxyServerInput) {
+        proxyServerInput.value = getProxyServerBase();
+      }
       loadCatalogs();
       if (typeof particlesJS === 'function') {
-        particlesJS.load('particles-js', '/assets/json/config/particles.json');
+        particlesJS.load('particles-js', 'assets/json/config/particles.json');
       }
     });
   </script>

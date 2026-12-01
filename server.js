@@ -523,7 +523,16 @@ async function readResponseWithLimit(response, maxBytes) {
   return Buffer.concat(chunks, total);
 }
 
+app.options('/proxy', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, HEAD, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  res.status(204).end();
+});
+
 app.all('/proxy', async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, HEAD, OPTIONS');
   const rawUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
   if (!rawUrl) {
     return res.status(400).send(renderProxyErrorPage(400, 'Missing URL', 'Provide a target ?url= parameter to browse.', ''));

@@ -1,24 +1,24 @@
 @font-face {
     font-family: sfc;
-    src: url(/assets/fonts/sfc/SFCompactText-Regular.otf);
+    src: url("../fonts/sfc/SFCompactText-Regular.otf");
     font-weight: 400;
 }
 
 @font-face {
     font-family: sfc;
-    src: url(/assets/fonts/sfc/SFCompactText-Medium.otf);
+    src: url("../fonts/sfc/SFCompactText-Medium.otf");
     font-weight: 500;
 }
 
 @font-face {
     font-family: sfc;
-    src: url(/assets/fonts/sfc/SFCompactText-Semibold.otf);
+    src: url("../fonts/sfc/SFCompactText-Semibold.otf");
     font-weight: 600;
 }
 
 @font-face {
     font-family: sfc;
-    src: url(/assets/fonts/sfc/SFCompactText-Bold.otf);
+    src: url("../fonts/sfc/SFCompactText-Bold.otf");
     font-weight: 700;
 }
 
