@@ -740,7 +740,7 @@
             <p style="margin:0;max-width:440px;opacity:0.8;">Type any URL or search query above to load pages directly inside Cherri.</p>
             <div class="browser-quick-chips">
               <button class="browser-chip" type="button" onclick="openInProxy('https://en.wikipedia.org')">Wikipedia</button>
-              <button class="browser-chip" type="button" onclick="openInProxy('https://html.duckduckgo.com/html/')">DuckDuckGo</button>
+              <button class="browser-chip" type="button" onclick="openInProxy('https://lite.duckduckgo.com/lite/')">DuckDuckGo</button>
               <button class="browser-chip" type="button" onclick="openInProxy('https://news.ycombinator.com')">Hacker News</button>
               <button class="browser-chip" type="button" onclick="openInProxy('https://example.com')">Example.com</button>
             </div>
@@ -882,7 +882,7 @@
 
       const engine = localStorage.getItem('cherri_searchEngine') || 'DuckDuckGo';
       const engines = {
-        DuckDuckGo: 'https://html.duckduckgo.com/html/?q=',
+        DuckDuckGo: 'https://lite.duckduckgo.com/lite/?q=',
         Brave: 'https://search.brave.com/search?q=',
         Qwant: 'https://www.qwant.com/?q=',
         Google: 'https://www.google.com/search?q=',

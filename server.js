@@ -41,6 +41,17 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function decodeHtmlEntities(str) {
+  return String(str)
+    .replace(/&amp;/gi, '&')
+    .replace(/&#38;/gi, '&')
+    .replace(/&#x26;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>');
+}
+
 function ipv4ToInt(ip) {
   const parts = ip.split('.').map(Number);
   if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) {
@@ -57,7 +68,7 @@ function isBlockedIpv4(ip) {
     [0x0a000000, 0x0affffff], // 10.0.0.0/8
     [0x64400000, 0x647fffff], // 100.64.0.0/10
     [0x7f000000, 0x7fffffff], // 127.0.0.0/8
-    [0xa9fe0000, 0xa9feffff], // 169.254.0.0/16 (cloud metadata)
+    [0xa9fe0000, 0xa9feffff], // 169.254.0.0/16
     [0xac100000, 0xac1fffff], // 172.16.0.0/12
     [0xc0000000, 0xc00000ff], // 192.0.0.0/24
     [0xc0000200, 0xc00002ff], // 192.0.2.0/24
@@ -91,9 +102,16 @@ function isBlockedIp(ip) {
       }
       return true;
     }
-    if (normalized.startsWith('fc') || normalized.startsWith('fd')) return true; // ULA
-    if (normalized.startsWith('fe8') || normalized.startsWith('fe9') || normalized.startsWith('fea') || normalized.startsWith('feb')) return true; // link-local
-    if (normalized.startsWith('ff')) return true; // multicast
+    if (normalized.startsWith('fc') || normalized.startsWith('fd')) return true;
+    if (
+      normalized.startsWith('fe8') ||
+      normalized.startsWith('fe9') ||
+      normalized.startsWith('fea') ||
+      normalized.startsWith('feb')
+    ) {
+      return true;
+    }
+    if (normalized.startsWith('ff')) return true;
     return false;
   }
   return true;
@@ -147,17 +165,17 @@ async function validateAndResolveTarget(rawUrl) {
 }
 
 function toProxyHref(rawRef, baseUrl) {
-  const trimmed = rawRef.trim();
+  const decoded = decodeHtmlEntities(rawRef).trim();
   if (
-    !trimmed ||
-    trimmed.startsWith('#') ||
-    trimmed.startsWith('/proxy?') ||
-    /^(javascript|mailto|tel|data|blob|about):/i.test(trimmed)
+    !decoded ||
+    decoded.startsWith('#') ||
+    decoded.startsWith('/proxy?') ||
+    /^(javascript|mailto|tel|data|blob|about):/i.test(decoded)
   ) {
     return rawRef;
   }
   try {
-    const resolved = new URL(trimmed, baseUrl);
+    const resolved = new URL(decoded, baseUrl);
     if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') {
       return rawRef;
     }
@@ -190,12 +208,15 @@ function buildInjectedClientScript(targetUrl) {
   return `<script>
 (function(){
   var ACTUAL_URL = ${safeTarget};
+  function isSpecialOrProxied(ref) {
+    var t = ref.trim();
+    return !t || t.charAt(0) === "#" || t.indexOf("/proxy?") === 0 || t.indexOf(window.location.origin + "/proxy?") === 0 || /^(javascript|mailto|tel|data|blob|about):/i.test(t);
+  }
   function toProxy(ref) {
     if (!ref || typeof ref !== "string") return ref;
-    var t = ref.trim();
-    if (!t || t.charAt(0) === "#" || t.indexOf("/proxy?") === 0 || /^(javascript|mailto|tel|data|blob|about):/i.test(t)) return ref;
+    if (isSpecialOrProxied(ref)) return ref;
     try {
-      var resolved = new URL(t, ACTUAL_URL);
+      var resolved = new URL(ref.trim(), ACTUAL_URL);
       if (resolved.protocol !== "http:" && resolved.protocol !== "https:") return ref;
       return "/proxy?url=" + encodeURIComponent(resolved.toString());
     } catch (e) {
@@ -229,6 +250,56 @@ function buildInjectedClientScript(targetUrl) {
   }
   window.addEventListener("load", notifyParent);
 
+  // Guard SPA history.pushState / replaceState so location stays on /proxy?url=...
+  ["pushState", "replaceState"].forEach(function(fn) {
+    var orig = history[fn];
+    if (typeof orig !== "function") return;
+    history[fn] = function(state, title, url) {
+      if (typeof url === "string" && url.length > 0) {
+        try {
+          var nextActual = url.indexOf("/proxy?") === 0 ? unwrapProxy(url) : new URL(url, ACTUAL_URL).toString();
+          ACTUAL_URL = nextActual;
+          url = "/proxy?url=" + encodeURIComponent(nextActual);
+          notifyParent();
+        } catch (e) {}
+      }
+      return orig.call(history, state, title, url);
+    };
+  });
+
+  // Intercept setAttribute for URL-bearing attributes
+  var origSetAttr = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function(name, value) {
+    if (typeof name === "string" && typeof value === "string") {
+      var lower = name.toLowerCase();
+      if ((lower === "src" || lower === "href" || lower === "action" || lower === "poster" || lower === "data-src") && !isSpecialOrProxied(value)) {
+        value = toProxy(value);
+      }
+    }
+    return origSetAttr.call(this, name, value);
+  };
+
+  // Intercept direct DOM property setters (.src / .href) for dynamic elements
+  function wrapProp(Proto, prop) {
+    var desc = Object.getOwnPropertyDescriptor(Proto, prop);
+    if (!desc || !desc.set || !desc.get) return;
+    Object.defineProperty(Proto, prop, {
+      configurable: true,
+      enumerable: desc.enumerable,
+      get: function() { return desc.get.call(this); },
+      set: function(val) {
+        if (typeof val === "string" && !isSpecialOrProxied(val)) {
+          val = toProxy(val);
+        }
+        return desc.set.call(this, val);
+      }
+    });
+  }
+  if (window.HTMLImageElement) wrapProp(HTMLImageElement.prototype, "src");
+  if (window.HTMLScriptElement) wrapProp(HTMLScriptElement.prototype, "src");
+  if (window.HTMLIFrameElement) wrapProp(HTMLIFrameElement.prototype, "src");
+  if (window.HTMLLinkElement) wrapProp(HTMLLinkElement.prototype, "href");
+
   document.addEventListener("submit", function(e) {
     var form = e.target;
     if (!form || form.tagName !== "FORM") return;
@@ -249,7 +320,7 @@ function buildInjectedClientScript(targetUrl) {
       });
       window.location.href = "/proxy?url=" + encodeURIComponent(resolvedAction.toString());
     } else {
-      form.setAttribute("action", "/proxy?url=" + encodeURIComponent(resolvedAction.toString()));
+      origSetAttr.call(form, "action", "/proxy?url=" + encodeURIComponent(resolvedAction.toString()));
     }
   }, true);
 
@@ -272,13 +343,9 @@ function buildInjectedClientScript(targetUrl) {
     window.fetch = function(input, init) {
       try {
         if (typeof input === "string") {
-          if (input.indexOf("/proxy?") !== 0 && !/^(data|blob):/i.test(input)) {
-            input = toProxy(input);
-          }
+          if (!isSpecialOrProxied(input)) input = toProxy(input);
         } else if (input && typeof input.url === "string") {
-          if (input.url.indexOf(window.location.origin + "/proxy?") !== 0 && !/^(data|blob):/i.test(input.url)) {
-            input = new Request(toProxy(input.url), input);
-          }
+          if (!isSpecialOrProxied(input.url)) input = new Request(toProxy(input.url), input);
         }
       } catch (e) {}
       return origFetch.call(this, input, init);
@@ -288,7 +355,7 @@ function buildInjectedClientScript(targetUrl) {
   var origOpen = XMLHttpRequest.prototype.open;
   XMLHttpRequest.prototype.open = function(method, url) {
     var args = Array.prototype.slice.call(arguments);
-    if (typeof url === "string" && url.indexOf("/proxy?") !== 0 && !/^(data|blob):/i.test(url)) {
+    if (typeof url === "string" && !isSpecialOrProxied(url)) {
       args[1] = toProxy(url);
     }
     return origOpen.apply(this, args);
@@ -307,13 +374,25 @@ function buildInjectedClientScript(targetUrl) {
 function rewriteHtml(html, baseUrl) {
   let out = html;
 
-  // Remove frame-busting or restrictive meta CSP / X-Frame-Options tags
+  // Strip restrictive meta CSP / X-Frame-Options / Referrer tags
   out = out.replace(/<meta[^>]+http-equiv\s*=\s*(["']?)(?:Content-Security-Policy|X-Frame-Options)\1[^>]*>/gi, '');
+  out = out.replace(/<meta[^>]+name\s*=\s*(["']?)referrer\1[^>]*>/gi, '');
 
-  // Strip integrity and nonce attributes that break rewritten subresources
+  // Rewrite meta refresh URLs
+  out = out.replace(
+    /(<meta[^>]+http-equiv\s*=\s*(["']?)refresh\2[^>]*content\s*=\s*(["']))([^"']*)(\3[^>]*>)/gi,
+    (match, pre, q1, q2, contentVal, post) => {
+      const rewrittenContent = contentVal.replace(/(url\s*=\s*)(.+)$/i, (m, p, ref) => {
+        return `${p}${toProxyHref(ref, baseUrl)}`;
+      });
+      return `${pre}${rewrittenContent}${post}`;
+    }
+  );
+
+  // Strip integrity and nonce attributes
   out = out.replace(/\s+(?:integrity|nonce)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
 
-  // Rewrite common URL-bearing HTML attributes
+  // Rewrite URL-bearing HTML attributes
   out = out.replace(
     /(\s(?:href|src|action|poster|data-src)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi,
     (match, prefix, dq, sq, uq) => {
@@ -338,6 +417,13 @@ function rewriteHtml(html, baseUrl) {
       })
       .join(', ');
     return `${prefix}${quote}${rewrittenSet}${quote}`;
+  });
+
+  // Rewrite inline style="..." url(...)
+  out = out.replace(/(\sstyle\s*=\s*)(?:"([^"]*)"|'([^']*)')/gi, (match, prefix, dq, sq) => {
+    const rawStyle = dq ?? sq ?? '';
+    const quote = dq !== undefined ? '"' : "'";
+    return `${prefix}${quote}${rewriteCss(rawStyle, baseUrl)}${quote}`;
   });
 
   // Rewrite <style> blocks
@@ -505,6 +591,7 @@ app.all('/proxy', async (req, res) => {
       'cross-origin-embedder-policy',
       'cross-origin-opener-policy',
       'cross-origin-resource-policy',
+      'referrer-policy',
       'set-cookie',
       'content-length',
       'content-encoding',
@@ -551,13 +638,6 @@ app.all('/proxy', async (req, res) => {
   }
 });
 
-app.use(
-  express.static(__dirname, {
-    dotfiles: 'ignore',
-    extensions: ['html'],
-  })
-);
-
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
@@ -566,16 +646,27 @@ app.get(['/app', '/portal', '/portal.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'portal.html'));
 });
 
+app.get('/favicon.ico', (req, res) => {
+  res.sendFile(path.join(__dirname, 'assets/img/fav.png'));
+});
+
+app.use(
+  express.static(__dirname, {
+    dotfiles: 'ignore',
+    extensions: ['html'],
+  })
+);
+
 app.use((req, res) => {
   const referer = req.headers.referer;
-  if (referer && req.method === 'GET') {
+  if (referer && (req.method === 'GET' || req.method === 'HEAD' || req.method === 'POST')) {
     try {
       const refUrl = new URL(referer);
       if (refUrl.pathname === '/proxy' && refUrl.searchParams.has('url')) {
         const upstreamBase = refUrl.searchParams.get('url');
         const resolved = new URL(req.originalUrl, upstreamBase);
         if (resolved.protocol === 'http:' || resolved.protocol === 'https:') {
-          return res.redirect(`/proxy?url=${encodeURIComponent(resolved.toString())}`);
+          return res.redirect(req.method === 'POST' ? 307 : 302, `/proxy?url=${encodeURIComponent(resolved.toString())}`);
         }
       }
     } catch {
