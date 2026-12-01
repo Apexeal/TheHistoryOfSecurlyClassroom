@@ -1,5 +1,6 @@
 import express from 'express';
 import dns from 'dns/promises';
+import fs from 'fs';
 import net from 'net';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -392,10 +393,24 @@ function rewriteHtml(html, baseUrl) {
   // Strip integrity and nonce attributes
   out = out.replace(/\s+(?:integrity|nonce)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
 
+  // Skip rewriting non-fetching metadata links (dns-prefetch, preconnect, canonical)
+  const nonFetchLinkRe = /\brel\s*=\s*(?:"(?:dns-prefetch|preconnect|canonical|pingback)"|'(?:dns-prefetch|preconnect|canonical|pingback)')/i;
+
   // Rewrite URL-bearing HTML attributes
   out = out.replace(
-    /(\s(?:href|src|action|poster|data-src)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi,
-    (match, prefix, dq, sq, uq) => {
+    /(<link\b[^>]*>)|(\s(?:href|src|action|poster|data-src)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi,
+    (match, linkTag, prefix, dq, sq, uq) => {
+      if (linkTag) {
+        if (nonFetchLinkRe.test(linkTag)) return linkTag;
+        return linkTag.replace(
+          /(\shref\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i,
+          (lm, lp, ldq, lsq, luq) => {
+            const val = ldq ?? lsq ?? luq ?? '';
+            const quote = ldq !== undefined ? '"' : lsq !== undefined ? "'" : '"';
+            return `${lp}${quote}${toProxyHref(val, baseUrl)}${quote}`;
+          }
+        );
+      }
       const val = dq ?? sq ?? uq ?? '';
       const quote = dq !== undefined ? '"' : sq !== undefined ? "'" : '"';
       const rewritten = toProxyHref(val, baseUrl);
@@ -523,14 +538,14 @@ async function readResponseWithLimit(response, maxBytes) {
   return Buffer.concat(chunks, total);
 }
 
-app.options('/proxy', (req, res) => {
+app.options(['/proxy', '/app/proxy'], (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, HEAD, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
   res.status(204).end();
 });
 
-app.all('/proxy', async (req, res) => {
+app.all(['/proxy', '/app/proxy'], async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, HEAD, OPTIONS');
   const rawUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
@@ -651,8 +666,18 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.get(['/app', '/portal', '/portal.html'], (req, res) => {
-  res.sendFile(path.join(__dirname, 'portal.html'));
+app.get(['/app', '/app/', '/portal', '/portal/', '/portal.html'], (req, res) => {
+  try {
+    const html = fs.readFileSync(path.join(__dirname, 'portal.html'), 'utf8');
+    const injected = html.replace(
+      '<head>',
+      '<head>\n  <script>window.__CHERRI_SERVER_PROXY__ = true;</script>'
+    );
+    res.setHeader('content-type', 'text/html; charset=utf-8');
+    return res.send(injected);
+  } catch {
+    return res.sendFile(path.join(__dirname, 'portal.html'));
+  }
 });
 
 app.get('/favicon.ico', (req, res) => {

@@ -928,9 +928,8 @@
       return '';
     }
 
-    function isStaticHostEnv() {
-      const host = window.location.hostname.toLowerCase();
-      return host.endsWith('.github.io') || window.location.protocol === 'file:';
+    function hasServerProxy() {
+      return window.__CHERRI_SERVER_PROXY__ === true;
     }
 
     function switchView(viewName) {
@@ -1055,14 +1054,15 @@
       return `${shim}\n${out}`;
     }
 
-    function renderStaticSetupPage(targetUrl) {
+    function renderStaticSetupPage(targetUrl, noteMessage) {
       const safeTarget = escapeHtmlClient(targetUrl);
+      const noteHtml = noteMessage ? `<p style="color:#ff9aa8;">${escapeHtmlClient(noteMessage)}</p>` : '';
       return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Proxy Setup Needed</title>
+  <title>Connect Proxy Backend</title>
   <style>
     body {
       margin: 0;
@@ -1109,7 +1109,7 @@
       text-decoration: none;
       display: inline-block;
     }
-    a.btn-alt {
+    .btn-alt {
       background: #242a38;
       border: 1px solid #353d52;
     }
@@ -1117,14 +1117,15 @@
 </head>
 <body>
   <div class="card">
-    <h1>GitHub Pages Static Host Detected</h1>
-    <p>GitHub Pages only serves static HTML/JS files and cannot run <code>server.js</code> directly, and public CORS relays did not respond for <code>${safeTarget}</code>.</p>
-    <p>Deploy <code>server.js</code> on a Node host (Render, Railway, Fly.io, or your local server) and paste its URL below to power the proxy from GitHub Pages:</p>
+    <h1>Static Hosting Detected (GitHub Pages)</h1>
+    <p>GitHub Pages only serves static files and cannot run <code>server.js</code>. To proxy <code>${safeTarget}</code> inside this window, host <code>server.js</code> on a Node service (Render, Railway, Fly.io, or local <code>npm start</code>) and connect its URL below:</p>
+    ${noteHtml}
     <form id="setupForm">
       <input id="backendUrl" type="url" placeholder="https://your-proxy-server.onrender.com" required>
       <button type="submit">Connect Proxy</button>
     </form>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button id="relayBtn" class="btn-alt" type="button">Try Public Relay</button>
       <a class="btn btn-alt" href="${safeTarget}" target="_top" rel="noopener noreferrer">Open Directly</a>
     </div>
   </div>
@@ -1136,12 +1137,16 @@
         window.parent.postMessage({ type: 'cherri-set-proxy-server', serverUrl: val, retryUrl: ${JSON.stringify(targetUrl).replace(/</g, '\\u003c')} }, '*');
       }
     });
+    document.getElementById('relayBtn').addEventListener('click', function() {
+      window.parent.postMessage({ type: 'cherri-try-relay', url: ${JSON.stringify(targetUrl).replace(/</g, '\\u003c')} }, '*');
+    });
   <\/script>
 </body>
 </html>`;
     }
 
-    async function loadViaStaticProxy(targetUrl) {
+    async function loadViaStaticRelay(targetUrl) {
+      browserProgress.classList.add('loading');
       const relays = [
         (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
         (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
@@ -1163,7 +1168,7 @@
       }
 
       proxyFrame.removeAttribute('src');
-      proxyFrame.srcdoc = renderStaticSetupPage(targetUrl);
+      proxyFrame.srcdoc = renderStaticSetupPage(targetUrl, 'Public CORS relays were unavailable from this network. Connect your hosted server.js URL above.');
       browserProgress.classList.remove('loading');
     }
 
@@ -1203,13 +1208,15 @@
         return;
       }
 
-      if (isStaticHostEnv()) {
-        loadViaStaticProxy(targetUrl);
+      if (hasServerProxy()) {
+        proxyFrame.removeAttribute('srcdoc');
+        proxyFrame.src = `/proxy?url=${encodeURIComponent(targetUrl)}`;
         return;
       }
 
-      proxyFrame.removeAttribute('srcdoc');
-      proxyFrame.src = `proxy?url=${encodeURIComponent(targetUrl)}`;
+      proxyFrame.removeAttribute('src');
+      proxyFrame.srcdoc = renderStaticSetupPage(targetUrl, '');
+      browserProgress.classList.remove('loading');
     }
 
     proxyFrame.addEventListener('load', () => {
@@ -1225,7 +1232,12 @@
       if (!data) return;
 
       if (data.type === 'cherri-static-nav' && typeof data.url === 'string') {
-        openInProxy(data.url);
+        loadViaStaticRelay(data.url);
+        return;
+      }
+
+      if (data.type === 'cherri-try-relay' && typeof data.url === 'string') {
+        loadViaStaticRelay(data.url);
         return;
       }
 
