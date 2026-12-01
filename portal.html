@@ -4,17 +4,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cherri</title>
-  <meta name="description" content="Cherri web portal with customizable themes, tab cloaking, and an integrated web proxy.">
-  <meta property="og:title" content="Cherri">
-  <meta property="og:description" content="Cherri web portal with customizable themes, tab cloaking, and an integrated web proxy.">
-  <link id="tabIcon" rel="icon" type="image/png" href="assets/img/fav.png">
-  <link id="css-theme-link" rel="stylesheet" href="assets/css/colors.css">
-  <link rel="stylesheet" href="assets/css/font.css">
-  <link rel="stylesheet" href="assets/css/dropdown.css">
-  <link rel="stylesheet" href="assets/css/t.css">
-  <link rel="stylesheet" href="assets/icons/fonts/remixicon.css">
+  <title>Ultraviolet</title>
+  <meta name="description" content="Ultraviolet JavaScript web proxy portal with Bare v3 transport, embedded browser frame, search engine selector, and tab cloaking.">
+  <link id="cloakFavicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131722'/%3E%3Cpath d='M9 9v9a7 7 0 0 0 14 0V9' fill='none' stroke='%238b7cff' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
+    :root {
+      --uv-bg: #090b10;
+      --uv-bg-elevated: #111520;
+      --uv-surface: #171c2b;
+      --uv-surface-hover: #1e2538;
+      --uv-border: rgba(255, 255, 255, 0.09);
+      --uv-border-strong: rgba(139, 124, 255, 0.45);
+      --uv-text: #f3f5fb;
+      --uv-muted: #9aa3b8;
+      --uv-accent: #8b7cff;
+      --uv-accent-2: #5eead4;
+      --uv-danger: #f87171;
+      --uv-success: #4ade80;
+      --uv-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --uv-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
     }
@@ -22,1412 +32,1244 @@
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
+      height: 100%;
+      background: var(--uv-bg);
+      color: var(--uv-text);
+      font-family: var(--uv-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    ::selection {
-      background: var(--accent);
-      color: var(--bright-text);
-    }
-
-    #particles-js {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .bg-grid {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
+    body {
+      display: flex;
+      flex-direction: column;
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 24px 24px;
-      mask-image: radial-gradient(circle at center, black 10%, transparent 85%);
+        radial-gradient(ellipse 75% 50% at 50% -10%, rgba(139, 124, 255, 0.16), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 85% 110%, rgba(94, 234, 212, 0.08), transparent 60%);
     }
 
-    .shell {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      min-height: 100vh;
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
     }
 
-    .sidebar {
-      width: 230px;
+    /* Top Shell Header */
+    .uv-header {
+      height: 54px;
       flex-shrink: 0;
-      background: color-mix(in srgb, var(--bg-2) 75%, transparent);
-      backdrop-filter: blur(14px);
-      border-right: 1px solid var(--border-3);
-      padding: 20px 14px;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 10px 18px;
-      border-bottom: 1px solid var(--border-4);
-      margin-bottom: 8px;
-    }
-
-    .brand img {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      object-fit: cover;
-    }
-
-    .brand-name {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--bright-text);
-      letter-spacing: -0.02em;
-    }
-
-    .nav-btn {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      padding: 11px 14px;
-      border: 1px solid transparent;
-      border-radius: 12px;
-      background: transparent;
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      text-align: left;
-    }
-
-    .nav-btn i {
-      font-size: 19px;
-      width: 22px;
-      text-align: center;
-    }
-
-    .nav-btn:hover {
-      background: var(--bg-3);
-      color: var(--bright-text);
-    }
-
-    .nav-btn.active {
-      background: var(--bg-3);
-      border-color: var(--border-3);
-      color: var(--bright-text);
-    }
-
-    .nav-badge {
-      margin-left: auto;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: none;
-    }
-
-    .nav-badge.visible {
-      display: inline-block;
-    }
-
-    .sidebar-footer {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-4);
-      font-size: 12px;
-      color: var(--text);
-      opacity: 0.75;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .sidebar-footer a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    .sidebar-footer a:hover {
-      text-decoration: underline;
-    }
-
-    .main {
-      flex: 1;
-      padding: 28px 32px;
-      max-width: 1380px;
-      margin: 0 auto;
-      width: 100%;
-      min-width: 0;
-    }
-
-    .main.browser-mode {
-      padding: 14px 18px;
-      max-width: 100%;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
-
-    .view {
-      display: none;
-      animation: fadeIn 0.2s ease;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    #view-browser.active {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      min-height: calc(100vh - 28px);
-      gap: 10px;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      min-height: 64vh;
-      padding: 32px 16px;
-    }
-
-    .hero-logo {
-      width: 76px;
-      height: 76px;
-      border-radius: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-size: clamp(42px, 6vw, 68px);
-      font-weight: 800;
-      color: var(--bright-text);
-      letter-spacing: -0.03em;
-    }
-
-    #splash {
-      margin: 10px 0 28px;
-      font-size: 16px;
-      color: var(--accent);
-      min-height: 24px;
-      max-width: 600px;
-    }
-
-    #splash a {
-      color: var(--bright-text);
-      text-decoration: underline;
-    }
-
-    .search-box {
-      display: flex;
-      align-items: center;
-      width: 100%;
-      max-width: 580px;
-      background: color-mix(in srgb, var(--bg-2) 85%, transparent);
-      border: 1px solid var(--border-3);
-      border-radius: 16px;
-      padding: 6px 10px 6px 18px;
-      backdrop-filter: blur(12px);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .search-box:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
-    }
-
-    .search-box input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--bright-text);
-      font-size: 16px;
-      padding: 10px 8px;
-      width: 100%;
-    }
-
-    .search-box input::placeholder {
-      color: var(--text);
-      opacity: 0.7;
-    }
-
-    .search-btn {
-      background: var(--accent);
-      color: var(--bright-text);
-      border: none;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      transition: filter 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .search-btn:hover {
-      filter: brightness(1.1);
-    }
-
-    .quick-stats {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 28px;
-    }
-
-    .stat-pill {
-      background: color-mix(in srgb, var(--bg-2) 70%, transparent);
-      border: 1px solid var(--border-4);
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 14px;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .stat-pill:hover {
-      background: var(--bg-3);
-      color: var(--bright-text);
-      border-color: var(--border-3);
-    }
-
-    .section-header {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
+      gap: 12px;
+      padding: 0 18px;
+      background: rgba(17, 21, 32, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--uv-border);
+      z-index: 30;
     }
 
-    .section-title h2 {
-      margin: 0;
-      font-size: 28px;
-      color: var(--bright-text);
+    .uv-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px 6px;
+      border-radius: 8px;
     }
 
-    .section-title p {
-      margin: 4px 0 0;
-      font-size: 14px;
-      color: var(--text);
-      opacity: 0.8;
+    .uv-brand:hover {
+      background: rgba(255, 255, 255, 0.04);
     }
 
-    .filter-input {
-      background: color-mix(in srgb, var(--bg-2) 85%, transparent);
-      border: 1px solid var(--border-3);
-      border-radius: 12px;
-      padding: 10px 14px;
-      color: var(--bright-text);
-      font-size: 14px;
-      width: 260px;
-      outline: none;
-    }
-
-    .filter-input:focus {
-      border-color: var(--accent);
-    }
-
-    .cards-grid {
+    .uv-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #8b7cff, #5b46f6);
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
-      gap: 16px;
+      place-items: center;
+      box-shadow: 0 2px 12px rgba(139, 124, 255, 0.35);
+      flex-shrink: 0;
     }
 
-    .item-card {
-      background: color-mix(in srgb, var(--bg-2) 80%, transparent);
-      border: 1px solid var(--border-4);
-      border-radius: 16px;
-      padding: 12px;
+    .uv-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .uv-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--uv-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .uv-nav-btn:hover {
+      color: var(--uv-text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .uv-nav-btn.active {
+      color: var(--uv-text);
+      background: var(--uv-surface);
+      border-color: var(--uv-border);
+    }
+
+    /* Main Stage */
+    .uv-main {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .uv-view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .uv-view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Home View */
+    .uv-home {
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px 44px;
+    }
+
+    .uv-home-inner {
+      width: 100%;
+      max-width: 740px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 10px;
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-      text-decoration: none;
-      color: var(--bright-text);
     }
 
-    .item-card:hover {
-      transform: translateY(-4px);
-      background: var(--bg-3);
-      border-color: var(--border-2);
+    .uv-hero-title {
+      margin: 0 0 8px;
+      font-size: clamp(32px, 5vw, 46px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 30%, #b8aeff 80%, #5eead4 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
-    .item-card img {
+    .uv-hero-sub {
+      margin: 0 0 26px;
+      color: var(--uv-muted);
+      font-size: 15px;
+      max-width: 520px;
+      line-height: 1.5;
+    }
+
+    .uv-search-box {
       width: 100%;
-      aspect-ratio: 1;
-      object-fit: cover;
-      border-radius: 12px;
-      background: var(--bg-5);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px 7px 16px;
+      background: var(--uv-bg-elevated);
+      border: 1px solid var(--uv-border);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .item-card span {
+    .uv-search-box:focus-within {
+      border-color: var(--uv-border-strong);
+      box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.16), 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .uv-search-box input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 15px;
+      padding: 6px 0;
+      color: var(--uv-text);
+    }
+
+    .uv-search-box input::placeholder {
+      color: #6b7489;
+    }
+
+    .uv-go-btn {
+      height: 38px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #8b7cff, #6552f5);
+      color: #fff;
       font-size: 14px;
       font-weight: 600;
-      color: var(--bright-text);
-      line-height: 1.3;
-      word-break: break-word;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+      flex-shrink: 0;
     }
 
-    .settings-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 20px;
+    .uv-go-btn:hover {
+      opacity: 0.92;
     }
 
-    .settings-card {
-      background: color-mix(in srgb, var(--bg-2) 80%, transparent);
-      border: 1px solid var(--border-4);
-      border-radius: 18px;
-      padding: 20px;
+    .uv-go-btn:active {
+      transform: scale(0.98);
     }
 
-    .settings-card h3 {
-      margin: 0 0 6px;
-      color: var(--bright-text);
-      font-size: 17px;
-    }
-
-    .settings-card p {
-      margin: 0 0 14px;
+    .uv-bare-notice {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.08);
+      color: #fde68a;
       font-size: 13px;
-      color: var(--text);
-      opacity: 0.8;
-    }
-
-    .proxy-server-form {
-      display: flex;
-      gap: 8px;
+      text-align: left;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
-    .proxy-server-form input {
-      flex: 1;
-      min-width: 160px;
-      background: var(--bg);
-      border: 1px solid var(--border-3);
-      border-radius: 10px;
-      padding: 9px 12px;
-      color: var(--bright-text);
-      font-size: 13px;
-      outline: none;
+    .uv-bare-notice.visible {
+      display: flex;
     }
 
-    .proxy-server-form input:focus {
-      border-color: var(--accent);
-    }
-
-    .proxy-server-form button {
-      background: var(--accent);
-      color: var(--bright-text);
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
+    .uv-bare-notice button {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.14);
+      color: #fef3c7;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-    }
-
-    /* Integrated Proxy Browser */
-    .browser-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: color-mix(in srgb, var(--bg-2) 90%, transparent);
-      border: 1px solid var(--border-3);
-      border-radius: 14px;
-      padding: 8px 10px;
-      backdrop-filter: blur(12px);
-    }
-
-    .browser-icon-btn {
-      background: var(--bg-3);
-      color: var(--bright-text);
-      border: 1px solid var(--border-4);
-      border-radius: 10px;
-      width: 36px;
-      height: 36px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 17px;
       flex-shrink: 0;
-      transition: background 0.15s ease, opacity 0.15s ease;
     }
 
-    .browser-icon-btn:hover:not(:disabled) {
-      background: var(--bg-4, var(--bg-5));
-      border-color: var(--border-2);
-    }
-
-    .browser-icon-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .browser-url-form {
-      flex: 1;
+    .uv-shortcuts-head {
+      width: 100%;
+      margin: 28px 0 12px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--uv-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .uv-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .uv-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border-3);
-      border-radius: 10px;
-      padding: 0 6px 0 12px;
-      height: 36px;
-      min-width: 0;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--uv-border);
+      background: var(--uv-bg-elevated);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
 
-    .browser-url-form:focus-within {
-      border-color: var(--accent);
+    .uv-tile:hover {
+      background: var(--uv-surface);
+      border-color: rgba(139, 124, 255, 0.35);
+      transform: translateY(-1px);
     }
 
-    .browser-url-form i {
-      color: var(--accent);
+    .uv-tile-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
       font-size: 15px;
+      background: rgba(139, 124, 255, 0.14);
+      color: #c4bcff;
+    }
+
+    .uv-tile-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--uv-text);
+    }
+
+    .uv-tile-host {
+      font-size: 11.5px;
+      color: var(--uv-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      width: 100%;
+    }
+
+    /* Browser View */
+    .uv-browser {
+      overflow: hidden;
+    }
+
+    .uv-toolbar {
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      background: var(--uv-bg-elevated);
+      border-bottom: 1px solid var(--uv-border);
+    }
+
+    .uv-tool-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--uv-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
       flex-shrink: 0;
     }
 
-    .browser-url-form input {
+    .uv-tool-btn:hover {
+      background: var(--uv-surface);
+      color: var(--uv-text);
+    }
+
+    .uv-address-form {
       flex: 1;
       min-width: 0;
-      background: transparent;
+      display: flex;
+      align-items: center;
+      background: var(--uv-bg);
+      border: 1px solid var(--uv-border);
+      border-radius: 9px;
+      padding: 0 10px;
+      height: 34px;
+      gap: 8px;
+    }
+
+    .uv-address-form:focus-within {
+      border-color: var(--uv-border-strong);
+    }
+
+    .uv-address-input {
+      flex: 1;
+      min-width: 0;
       border: none;
       outline: none;
-      color: var(--bright-text);
-      font-size: 14px;
-    }
-
-    .browser-go-btn {
-      background: var(--accent);
-      color: var(--bright-text);
-      border: none;
-      border-radius: 7px;
-      padding: 5px 12px;
+      background: transparent;
+      color: var(--uv-text);
       font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      font-family: var(--uv-mono);
     }
 
-    .browser-frame-wrap {
+    .uv-progress {
+      height: 2px;
+      width: 100%;
+      background: transparent;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .uv-progress.loading::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, var(--uv-accent), var(--uv-accent-2), transparent);
+      animation: uvSlide 1.1s infinite ease-in-out;
+    }
+
+    @keyframes uvSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+
+    .uv-frame-wrap {
       position: relative;
       flex: 1;
-      min-height: 460px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border-3);
-      background: #ffffff;
+      min-height: 0;
+      background: #fff;
     }
 
-    .browser-progress {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      background: var(--accent);
-      z-index: 5;
-      transition: width 0.25s ease, opacity 0.2s ease;
-      opacity: 0;
-    }
-
-    .browser-progress.loading {
-      width: 72%;
-      opacity: 1;
-    }
-
-    #proxyFrame {
+    #uvFrame {
       width: 100%;
       height: 100%;
       border: none;
       display: block;
-      background: #ffffff;
+      background: #fff;
     }
 
-    .browser-empty {
+    .uv-frame-overlay {
       position: absolute;
       inset: 0;
-      background: var(--bg-2);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      gap: 10px;
-    }
-
-    .browser-empty.hidden {
+      background: var(--uv-bg);
+      color: var(--uv-text);
       display: none;
-    }
-
-    .browser-empty i {
-      font-size: 40px;
-      color: var(--accent);
-    }
-
-    .browser-quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .browser-chip {
-      background: var(--bg-3);
-      border: 1px solid var(--border-3);
-      color: var(--bright-text);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .browser-chip:hover {
-      border-color: var(--accent);
-    }
-
-    @media (max-width: 768px) {
-      .shell {
-        flex-direction: column;
-      }
-      .sidebar {
-        width: 100%;
-        height: auto;
-        position: static;
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-        padding: 12px;
-      }
-      .brand {
-        border-bottom: none;
-        padding: 4px 8px;
-        margin-bottom: 0;
-        margin-right: auto;
-      }
-      .nav-btn {
-        width: auto;
-        padding: 8px 12px;
-      }
-      .sidebar-footer {
-        display: none;
-      }
-      .main, .main.browser-mode {
-        padding: 16px;
-        height: auto;
-      }
-      #view-browser.active {
-        min-height: 78vh;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <div id="particles-js"></div>
-  <div class="bg-grid"></div>
-
-  <div class="shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <img src="assets/img/fav.png" alt="Cherri logo">
-        <span class="brand-name">cherri</span>
-      </div>
-
-      <button class="nav-btn active" data-view="home">
-        <i class="ri-home-5-line"></i>
-        <span>Home</span>
-      </button>
-      <button class="nav-btn" data-view="browser">
-        <i class="ri-compass-3-line"></i>
-        <span>Browser</span>
-        <span id="browserActiveDot" class="nav-badge"></span>
-      </button>
-      <button class="nav-btn" data-view="games">
-        <i class="ri-gamepad-line"></i>
-        <span>Games</span>
-      </button>
-      <button class="nav-btn" data-view="apps">
-        <i class="ri-apps-2-line"></i>
-        <span>Apps</span>
-      </button>
-      <button class="nav-btn" data-view="partners">
-        <i class="ri-team-line"></i>
-        <span>Partners</span>
-      </button>
-      <button class="nav-btn" data-view="settings">
-        <i class="ri-settings-3-line"></i>
-        <span>Settings</span>
-      </button>
-
-      <div class="sidebar-footer">
-        <span id="activeThemeLabel">Theme: default</span>
-        <a href="./"><i class="ri-arrow-left-line"></i> Back to Wikeperida</a>
-      </div>
-    </aside>
-
-    <main id="mainArea" class="main">
-      <!-- HOME VIEW -->
-      <section id="view-home" class="view active">
-        <div class="hero">
-          <img class="hero-logo" src="assets/img/fav.png" alt="Cherri">
-          <h1>cherri</h1>
-          <div id="splash">loading...</div>
-
-          <form id="homeSearchForm" class="search-box">
-            <input id="homeSearchInput" type="text" placeholder="Search the web or enter a URL (e.g. wikipedia.org)..." autocomplete="off">
-            <button type="submit" class="search-btn">
-              <i class="ri-global-line"></i>
-              <span>Browse</span>
-            </button>
-          </form>
-
-          <div class="quick-stats">
-            <div class="stat-pill" onclick="openInProxy('https://en.wikipedia.org')">
-              <i class="ri-book-open-line"></i>
-              <span>Wikipedia</span>
-            </div>
-            <div class="stat-pill" onclick="switchView('games')">
-              <i class="ri-gamepad-line"></i>
-              <span id="gamesCountPill">Games</span>
-            </div>
-            <div class="stat-pill" onclick="switchView('apps')">
-              <i class="ri-apps-2-line"></i>
-              <span id="appsCountPill">Apps</span>
-            </div>
-            <div class="stat-pill" onclick="switchView('settings')">
-              <i class="ri-palette-line"></i>
-              <span>Themes &amp; Cloaks</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- BROWSER (PROXY) VIEW -->
-      <section id="view-browser" class="view">
-        <div class="browser-toolbar">
-          <button id="browserBackBtn" class="browser-icon-btn" type="button" title="Back" disabled>
-            <i class="ri-arrow-left-line"></i>
-          </button>
-          <button id="browserFwdBtn" class="browser-icon-btn" type="button" title="Forward" disabled>
-            <i class="ri-arrow-right-line"></i>
-          </button>
-          <button id="browserReloadBtn" class="browser-icon-btn" type="button" title="Reload" disabled>
-            <i class="ri-refresh-line"></i>
-          </button>
-          <form id="browserUrlForm" class="browser-url-form">
-            <i class="ri-lock-line"></i>
-            <input id="browserUrlInput" type="text" placeholder="Enter URL or search..." autocomplete="off">
-            <button type="submit" class="browser-go-btn">Go</button>
-          </form>
-          <button id="browserCloseBtn" class="browser-icon-btn" type="button" title="Back to Home">
-            <i class="ri-close-line"></i>
-          </button>
-        </div>
-
-        <div class="browser-frame-wrap">
-          <div id="browserProgress" class="browser-progress"></div>
-          <div id="browserEmpty" class="browser-empty">
-            <i class="ri-compass-3-line"></i>
-            <h3 style="margin:0;color:var(--bright-text);">Cherri Web Proxy</h3>
-            <p style="margin:0;max-width:440px;opacity:0.8;">Type any URL or search query above to load pages directly inside Cherri.</p>
-            <div class="browser-quick-chips">
-              <button class="browser-chip" type="button" onclick="openInProxy('https://en.wikipedia.org')">Wikipedia</button>
-              <button class="browser-chip" type="button" onclick="openInProxy('https://lite.duckduckgo.com/lite/')">DuckDuckGo</button>
-              <button class="browser-chip" type="button" onclick="openInProxy('https://news.ycombinator.com')">Hacker News</button>
-              <button class="browser-chip" type="button" onclick="openInProxy('https://example.com')">Example.com</button>
-            </div>
-          </div>
-          <iframe
-            id="proxyFrame"
-            title="Cherri Proxied Browser"
-            sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-modals"
-          ></iframe>
-        </div>
-      </section>
-
-      <!-- GAMES VIEW -->
-      <section id="view-games" class="view">
-        <div class="section-header">
-          <div class="section-title">
-            <h2>Games</h2>
-            <p>Web games launched directly through the Cherri proxy</p>
-          </div>
-          <input id="gamesFilter" class="filter-input" type="search" placeholder="Filter games...">
-        </div>
-        <div id="gamesGrid" class="cards-grid"></div>
-      </section>
-
-      <!-- APPS VIEW -->
-      <section id="view-apps" class="view">
-        <div class="section-header">
-          <div class="section-title">
-            <h2>Apps</h2>
-            <p>Launch web apps directly inside the Cherri proxy browser</p>
-          </div>
-          <input id="appsFilter" class="filter-input" type="search" placeholder="Filter apps...">
-        </div>
-        <div id="appsGrid" class="cards-grid"></div>
-      </section>
-
-      <!-- PARTNERS VIEW -->
-      <section id="view-partners" class="view">
-        <div class="section-header">
-          <div class="section-title">
-            <h2>Partners</h2>
-            <p>Featured partner networks</p>
-          </div>
-        </div>
-        <div id="partnersGrid" class="cards-grid"></div>
-      </section>
-
-      <!-- SETTINGS VIEW -->
-      <section id="view-settings" class="view">
-        <div class="section-header">
-          <div class="section-title">
-            <h2>Settings</h2>
-            <p>Customize theme, search engine, tab cloaking, and proxy backend</p>
-          </div>
-        </div>
-
-        <div class="settings-grid">
-          <div class="settings-card">
-            <h3>Theme</h3>
-            <p>Switch color palettes across the entire interface.</p>
-            <div class="theme-selector">
-              <div class="theme-selected">default</div>
-              <div class="theme-options"></div>
-            </div>
-          </div>
-
-          <div class="settings-card">
-            <h3>Search Engine</h3>
-            <p>Select the default search provider for the proxy bar.</p>
-            <div class="search-engine-selector">
-              <div class="search-engine-selected">DuckDuckGo</div>
-              <div class="search-engine-options"></div>
-            </div>
-          </div>
-
-          <div class="settings-card">
-            <h3>Tab Cloak (Decoy)</h3>
-            <p>Mask the browser tab title and icon.</p>
-            <div class="decoy-selector">
-              <div class="decoy-selected">None</div>
-              <div class="decoy-options"></div>
-            </div>
-          </div>
-
-          <div class="settings-card">
-            <h3>Proxy Mode</h3>
-            <p>Built-in server-side or static relay transport.</p>
-            <div class="backend-selector">
-              <div class="backend-selected">Server Proxy</div>
-              <div class="backend-options"></div>
-            </div>
-          </div>
-
-          <div class="settings-card">
-            <h3>Proxy Server URL (For GitHub Pages)</h3>
-            <p>GitHub Pages only serves static files. If you host <code>server.js</code> on Render, Railway, or locally, paste its URL here (leave blank when running on Node).</p>
-            <form id="proxyServerForm" class="proxy-server-form">
-              <input id="proxyServerInput" type="url" placeholder="https://your-node-server.onrender.com">
-              <button type="submit">Save</button>
-            </form>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <script src="assets/js/colors.js"></script>
-  <script src="assets/js/t.js"></script>
-  <script src="assets/js/splash.js"></script>
-  <script src="assets/js/dropdown.js"></script>
-  <script src="assets/js/lib/particles.js"></script>
-  <script>
-    let allGames = [];
-    let allApps = [];
-    let allPartners = [];
-
-    const proxyHistory = [];
-    let proxyHistoryIdx = -1;
-    let suppressNextPush = false;
-
-    const proxyFrame = document.getElementById('proxyFrame');
-    const browserUrlInput = document.getElementById('browserUrlInput');
-    const browserEmpty = document.getElementById('browserEmpty');
-    const browserProgress = document.getElementById('browserProgress');
-    const browserBackBtn = document.getElementById('browserBackBtn');
-    const browserFwdBtn = document.getElementById('browserFwdBtn');
-    const browserReloadBtn = document.getElementById('browserReloadBtn');
-    const browserActiveDot = document.getElementById('browserActiveDot');
-    const mainArea = document.getElementById('mainArea');
-    const proxyServerInput = document.getElementById('proxyServerInput');
-
-    function escapeHtmlClient(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function getProxyServerBase() {
-      const saved = (localStorage.getItem('cherri_proxyServer') || '').trim().replace(/\/+$/, '');
-      if (!saved) return '';
-      try {
-        const u = new URL(saved);
-        if (u.protocol === 'http:' || u.protocol === 'https:') {
-          return u.origin + u.pathname.replace(/\/+$/, '');
-        }
-      } catch {
-        // Ignore invalid custom URL
-      }
-      return '';
-    }
-
-    function hasServerProxy() {
-      return window.__CHERRI_SERVER_PROXY__ === true;
-    }
-
-    function switchView(viewName) {
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.view === viewName);
-      });
-      document.querySelectorAll('.view').forEach((sec) => {
-        sec.classList.toggle('active', sec.id === `view-${viewName}`);
-      });
-      mainArea.classList.toggle('browser-mode', viewName === 'browser');
-    }
-
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => switchView(btn.dataset.view));
-    });
-
-    function resolveInputToUrl(rawInput) {
-      const raw = (rawInput || '').trim();
-      if (!raw) return null;
-
-      const engine = localStorage.getItem('cherri_searchEngine') || 'DuckDuckGo';
-      const engines = {
-        DuckDuckGo: 'https://lite.duckduckgo.com/lite/?q=',
-        Brave: 'https://search.brave.com/search?q=',
-        Qwant: 'https://www.qwant.com/?q=',
-        Google: 'https://www.google.com/search?q=',
-        Bing: 'https://www.bing.com/search?q=',
-        Startpage: 'https://www.startpage.com/do/search?q=',
-      };
-
-      if (/^https?:\/\//i.test(raw)) {
-        return raw;
-      }
-      if (!raw.includes('.') || raw.includes(' ')) {
-        return (engines[engine] || engines.DuckDuckGo) + encodeURIComponent(raw);
-      }
-      return 'https://' + raw;
-    }
-
-    function updateBrowserNavButtons() {
-      browserBackBtn.disabled = proxyHistoryIdx <= 0;
-      browserFwdBtn.disabled = proxyHistoryIdx < 0 || proxyHistoryIdx >= proxyHistory.length - 1;
-      browserReloadBtn.disabled = proxyHistoryIdx < 0;
-    }
-
-    function rewriteStaticHtml(html, baseUrl) {
-      const resolveAbs = (rawRef) => {
-        const decoded = rawRef
-          .replace(/&amp;/gi, '&')
-          .replace(/&#38;/gi, '&')
-          .trim();
-        if (!decoded || decoded.startsWith('#') || /^(javascript|mailto|tel|data|blob|about):/i.test(decoded)) {
-          return rawRef;
-        }
-        try {
-          return new URL(decoded, baseUrl).toString();
-        } catch {
-          return rawRef;
-        }
-      };
-
-      let out = html
-        .replace(/<meta[^>]+http-equiv\s*=\s*(["']?)(?:Content-Security-Policy|X-Frame-Options)\1[^>]*>/gi, '')
-        .replace(/\s+(?:integrity|nonce)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-
-      out = out.replace(
-        /(\s(?:href|src|action|poster|data-src)\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi,
-        (m, prefix, dq, sq, uq) => {
-          const val = dq ?? sq ?? uq ?? '';
-          const quote = dq !== undefined ? '"' : sq !== undefined ? "'" : '"';
-          return `${prefix}${quote}${resolveAbs(val)}${quote}`;
-        }
-      );
-
-      out = out.replace(/url\(\s*(["']?)([^)"']+)\1\s*\)/gi, (m, quote, ref) => {
-        if (!ref || ref.trim().startsWith('#') || /^(data|blob):/i.test(ref.trim())) return m;
-        return `url(${quote}${resolveAbs(ref)}${quote})`;
-      });
-
-      const safeBase = JSON.stringify(baseUrl).replace(/</g, '\\u003c');
-      const shim = `<script>
-(function(){
-  var BASE = ${safeBase};
-  function sendNav(u) {
-    try {
-      window.parent.postMessage({ type: "cherri-static-nav", url: u }, "*");
-    } catch (e) {}
-  }
-  document.addEventListener("click", function(e) {
-    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-    if (!a) return;
-    var href = a.getAttribute("href");
-    if (!href || href.charAt(0) === "#" || /^(javascript|mailto|tel):/i.test(href.trim())) return;
-    try {
-      var next = new URL(href, BASE);
-      if (next.protocol === "http:" || next.protocol === "https:") {
-        e.preventDefault();
-        sendNav(next.toString());
-      }
-    } catch (err) {}
-  }, true);
-  document.addEventListener("submit", function(e) {
-    var form = e.target;
-    if (!form || form.tagName !== "FORM") return;
-    var method = (form.getAttribute("method") || "GET").toUpperCase();
-    if (method !== "GET") return;
-    e.preventDefault();
-    try {
-      var u = new URL(form.getAttribute("action") || BASE, BASE);
-      new FormData(form).forEach(function(v, k) {
-        if (typeof v === "string") u.searchParams.set(k, v);
-      });
-      sendNav(u.toString());
-    } catch (err) {}
-  }, true);
-})();
-<\/script>`;
-
-      if (/<head[^>]*>/i.test(out)) {
-        return out.replace(/<head[^>]*>/i, (tag) => `${tag}\n${shim}`);
-      }
-      return `${shim}\n${out}`;
-    }
-
-    function renderStaticSetupPage(targetUrl, noteMessage) {
-      const safeTarget = escapeHtmlClient(targetUrl);
-      const noteHtml = noteMessage ? `<p style="color:#ff9aa8;">${escapeHtmlClient(noteMessage)}</p>` : '';
-      return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Connect Proxy Backend</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #101218;
-      color: #e6eaf2;
-      display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
       padding: 24px;
+      z-index: 10;
     }
-    .card {
-      max-width: 540px;
+
+    .uv-frame-overlay.visible {
+      display: flex;
+    }
+
+    .uv-setup-card {
       width: 100%;
-      background: #191d26;
-      border: 1px solid #2b3242;
+      max-width: 480px;
+      background: var(--uv-bg-elevated);
+      border: 1px solid var(--uv-border);
       border-radius: 16px;
       padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
-    h1 { margin: 0 0 10px; font-size: 20px; }
-    p { margin: 0 0 14px; font-size: 14px; color: #aeb6c7; line-height: 1.55; }
-    code { background: #101218; padding: 2px 6px; border-radius: 6px; color: #8ab4f8; }
-    form { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    input {
-      flex: 1;
-      min-width: 200px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #2b3242;
-      background: #101218;
-      color: #fff;
+
+    .uv-setup-card h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+    }
+
+    .uv-setup-card p {
+      margin: 0 0 16px;
+      color: var(--uv-muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .uv-setup-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .uv-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--uv-border);
+      background: var(--uv-bg);
+      color: var(--uv-text);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .uv-input:focus {
+      border-color: var(--uv-border-strong);
+    }
+
+    /* Settings View */
+    .uv-settings {
+      padding: 28px 20px 44px;
+      align-items: center;
+    }
+
+    .uv-settings-inner {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .uv-settings-inner h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .uv-card {
+      background: var(--uv-bg-elevated);
+      border: 1px solid var(--uv-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .uv-card-head {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .uv-card-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .uv-card-desc {
       font-size: 13px;
+      color: var(--uv-muted);
+      line-height: 1.45;
     }
-    button, a.btn {
-      background: #e14b6a;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
+
+    .uv-field-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .uv-select {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--uv-border);
+      background: var(--uv-bg);
+      color: var(--uv-text);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .uv-btn-secondary {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--uv-border);
+      background: var(--uv-surface);
+      color: var(--uv-text);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
     }
-    .btn-alt {
-      background: #242a38;
-      border: 1px solid #353d52;
+
+    .uv-btn-secondary:hover {
+      background: var(--uv-surface-hover);
+    }
+
+    .uv-msg {
+      font-size: 12.5px;
+      min-height: 18px;
+      color: var(--uv-muted);
+    }
+
+    .uv-msg.ok {
+      color: var(--uv-success);
+    }
+
+    .uv-msg.err {
+      color: var(--uv-danger);
+    }
+
+    @media (max-width: 720px) {
+      .uv-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .uv-nav-label {
+        display: none;
+      }
     }
   </style>
 </head>
+
 <body>
-  <div class="card">
-    <h1>Static Hosting Detected (GitHub Pages)</h1>
-    <p>GitHub Pages only serves static files and cannot run <code>server.js</code>. To proxy <code>${safeTarget}</code> inside this window, host <code>server.js</code> on a Node service (Render, Railway, Fly.io, or local <code>npm start</code>) and connect its URL below:</p>
-    ${noteHtml}
-    <form id="setupForm">
-      <input id="backendUrl" type="url" placeholder="https://your-proxy-server.onrender.com" required>
-      <button type="submit">Connect Proxy</button>
-    </form>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <button id="relayBtn" class="btn-alt" type="button">Try Public Relay</button>
-      <a class="btn btn-alt" href="${safeTarget}" target="_top" rel="noopener noreferrer">Open Directly</a>
-    </div>
-  </div>
-  <script>
-    document.getElementById('setupForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      var val = document.getElementById('backendUrl').value.trim();
-      if (val) {
-        window.parent.postMessage({ type: 'cherri-set-proxy-server', serverUrl: val, retryUrl: ${JSON.stringify(targetUrl).replace(/</g, '\\u003c')} }, '*');
+  <header class="uv-header">
+    <button type="button" class="uv-brand" id="brandHomeBtn" aria-label="Ultraviolet Home">
+      <div class="uv-logo" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round">
+          <path d="M6 5v8a6 6 0 0 0 12 0V5" />
+        </svg>
+      </div>
+      <span>Ultraviolet</span>
+    </button>
+
+    <nav class="uv-nav" aria-label="Portal Navigation">
+      <button type="button" class="uv-nav-btn active" id="navHomeBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span class="uv-nav-label">Home</span>
+      </button>
+      <button type="button" class="uv-nav-btn" id="navBrowserBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span class="uv-nav-label">Browser</span>
+      </button>
+      <button type="button" class="uv-nav-btn" id="navSettingsBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="uv-nav-label">Settings</span>
+      </button>
+      <a class="uv-nav-btn" href="./">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="uv-nav-label">Wikeperida</span>
+      </a>
+    </nav>
+  </header>
+
+  <main class="uv-main">
+    <!-- Home View -->
+    <section id="viewHome" class="uv-view uv-home active">
+      <div class="uv-home-inner">
+        <h1 class="uv-hero-title">Ultraviolet</h1>
+        <p class="uv-hero-sub">Enter any website address or search query below to browse directly inside the Ultraviolet JavaScript proxy.</p>
+
+        <form id="homeSearchForm" class="uv-search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="homeSearchInput" type="text" placeholder="Search the web or enter a URL (e.g. wikipedia.org)" autocomplete="off" spellcheck="false">
+          <button type="submit" class="uv-go-btn">
+            <span>Browse</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </form>
+
+        <div id="homeBareNotice" class="uv-bare-notice">
+          <span>Static hosting detected (such as GitHub Pages). Add a Bare v3 server URL in Settings to enable proxying.</span>
+          <button type="button" id="openBareSettingsBtn">Configure Bare Server</button>
+        </div>
+
+        <div class="uv-shortcuts-head">
+          <span>Quick Launch</span>
+          <span id="activeEngineLabel">DuckDuckGo Lite</span>
+        </div>
+
+        <div id="quickGrid" class="uv-grid"></div>
+      </div>
+    </section>
+
+    <!-- Embedded Browser View -->
+    <section id="viewBrowser" class="uv-view uv-browser">
+      <div class="uv-toolbar">
+        <button type="button" class="uv-tool-btn" id="btnBack" title="Back" aria-label="Back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="uv-tool-btn" id="btnForward" title="Forward" aria-label="Forward">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button type="button" class="uv-tool-btn" id="btnReload" title="Reload" aria-label="Reload">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+
+        <form id="browserAddressForm" class="uv-address-form">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b7cff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="browserAddressInput" class="uv-address-input" type="text" placeholder="Enter URL or search..." autocomplete="off" spellcheck="false">
+        </form>
+
+        <button type="button" class="uv-tool-btn" id="btnFullscreen" title="Fullscreen" aria-label="Fullscreen">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+        <button type="button" class="uv-tool-btn" id="btnCloseBrowser" title="Return to Portal Home" aria-label="Close Browser">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="uvProgress" class="uv-progress"></div>
+
+      <div class="uv-frame-wrap">
+        <iframe id="uvFrame" title="Ultraviolet Proxied Browser"></iframe>
+
+        <div id="frameOverlay" class="uv-frame-overlay">
+          <div class="uv-setup-card">
+            <h2 id="overlayTitle">Bare v3 Server Required</h2>
+            <p id="overlayDesc">
+              GitHub Pages only hosts static files, so Ultraviolet needs a hosted Bare v3 server URL to fetch websites. Enter a Bare v3 endpoint below (for example <code>https://your-bare-host.example/bare/</code>).
+            </p>
+            <form id="overlayBareForm" class="uv-setup-row">
+              <input id="overlayBareInput" class="uv-input" type="url" placeholder="https://your-bare-server.example/bare/" required>
+              <button type="submit" class="uv-go-btn">Connect</button>
+            </form>
+            <div id="overlayMsg" class="uv-msg" style="margin-top: 10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings View -->
+    <section id="viewSettings" class="uv-view uv-settings">
+      <div class="uv-settings-inner">
+        <h1>Settings</h1>
+
+        <div class="uv-card">
+          <div class="uv-card-head">
+            <span class="uv-card-title">Search Engine</span>
+            <span class="uv-card-desc">Choose which search engine is used when you type words instead of a web address.</span>
+          </div>
+          <select id="searchEngineSelect" class="uv-select">
+            <option value="https://lite.duckduckgo.com/lite/?q=%s">DuckDuckGo Lite (Fastest)</option>
+            <option value="https://duckduckgo.com/?q=%s">DuckDuckGo</option>
+            <option value="https://search.brave.com/search?q=%s">Brave Search</option>
+            <option value="https://www.bing.com/search?q=%s">Bing</option>
+            <option value="https://www.google.com/search?q=%s">Google</option>
+          </select>
+        </div>
+
+        <div class="uv-card">
+          <div class="uv-card-head">
+            <span class="uv-card-title">Tab Cloak</span>
+            <span class="uv-card-desc">Change the browser tab title and icon for this portal.</span>
+          </div>
+          <select id="cloakSelect" class="uv-select">
+            <option value="none">None (Ultraviolet)</option>
+            <option value="google">Google</option>
+            <option value="docs">Google Docs</option>
+            <option value="classroom">Google Classroom</option>
+            <option value="canvas">Dashboard — Canvas</option>
+            <option value="khan">Khan Academy</option>
+          </select>
+        </div>
+
+        <div class="uv-card">
+          <div class="uv-card-head">
+            <span class="uv-card-title">Bare Server v3 URL (GitHub Pages / Custom Backend)</span>
+            <span class="uv-card-desc">
+              When running on the built-in Node server, Ultraviolet uses its local <code>bare/</code> endpoint automatically. On static hosts like GitHub Pages, set your own hosted Bare v3 server URL below.
+            </span>
+          </div>
+          <div class="uv-field-row">
+            <input id="bareServerInput" class="uv-input" style="flex:1; min-width: 220px;" type="url" placeholder="https://your-bare-server.example/bare/">
+            <button type="button" class="uv-go-btn" id="saveBareBtn">Save</button>
+            <button type="button" class="uv-btn-secondary" id="testBareBtn">Test</button>
+            <button type="button" class="uv-btn-secondary" id="resetBareBtn">Reset</button>
+          </div>
+          <div id="bareSettingsMsg" class="uv-msg"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="uv/uv.bundle.js"></script>
+  <script src="uv/uv.config.js"></script>
+  <script type="module">
+    import { BareMuxConnection } from "./baremux/index.mjs";
+
+    const SHORTCUTS = [
+      { name: "Wikipedia", host: "en.wikipedia.org", url: "https://en.wikipedia.org", abbr: "W", bg: "rgba(96, 165, 250, 0.16)", fg: "#93c5fd" },
+      { name: "DuckDuckGo", host: "lite.duckduckgo.com", url: "https://lite.duckduckgo.com/lite/", abbr: "D", bg: "rgba(251, 146, 60, 0.16)", fg: "#fdba74" },
+      { name: "GitHub", host: "github.com", url: "https://github.com", abbr: "GH", bg: "rgba(167, 139, 250, 0.16)", fg: "#c4b5fd" },
+      { name: "Hacker News", host: "news.ycombinator.com", url: "https://news.ycombinator.com", abbr: "Y", bg: "rgba(249, 115, 22, 0.16)", fg: "#fb923c" },
+      { name: "Cool Math Games", host: "coolmathgames.com", url: "https://www.coolmathgames.com", abbr: "CM", bg: "rgba(52, 211, 153, 0.16)", fg: "#6ee7b7" },
+      { name: "Chess.com", host: "chess.com", url: "https://www.chess.com", abbr: "Ch", bg: "rgba(163, 230, 53, 0.16)", fg: "#bef264" },
+      { name: "Scratch", host: "scratch.mit.edu", url: "https://scratch.mit.edu", abbr: "Sc", bg: "rgba(250, 204, 21, 0.16)", fg: "#fde047" },
+      { name: "Example.com", host: "example.com", url: "https://example.com", abbr: "Ex", bg: "rgba(45, 212, 191, 0.16)", fg: "#5eead4" }
+    ];
+
+    const CLOAKS = {
+      none: {
+        title: "Ultraviolet",
+        icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131722'/%3E%3Cpath d='M9 9v9a7 7 0 0 0 14 0V9' fill='none' stroke='%238b7cff' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E"
+      },
+      google: {
+        title: "Google",
+        icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ffffff'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-size='18' font-weight='bold' fill='%234285F4'%3EG%3C/text%3E%3C/svg%3E"
+      },
+      docs: {
+        title: "Untitled document - Google Docs",
+        icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='3' width='22' height='26' rx='3' fill='%234285F4'/%3E%3Cpath d='M10 12h12M10 17h12M10 22h8' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"
+      },
+      classroom: {
+        title: "Home - Classroom",
+        icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='22' rx='3' fill='%230F9D58'/%3E%3Ccircle cx='16' cy='14' r='3.5' fill='%23fff'/%3E%3Cpath d='M10 23c0-3 2.5-5 6-5s6 2 6 5' fill='%23fff'/%3E%3C/svg%3E"
+      },
+      canvas: {
+        title: "Dashboard",
+        icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23E13F2B'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E"
+      },
+      khan: {
+        title: "Dashboard | Khan Academy",
+        icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314BF96'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23fff'/%3E%3Cpath d='M9 24c2-4 5-6 7-6s5 2 7 6' fill='%23fff'/%3E%3C/svg%3E"
       }
-    });
-    document.getElementById('relayBtn').addEventListener('click', function() {
-      window.parent.postMessage({ type: 'cherri-try-relay', url: ${JSON.stringify(targetUrl).replace(/</g, '\\u003c')} }, '*');
-    });
-  <\/script>
-</body>
-</html>`;
+    };
+
+    const STORAGE_KEYS = {
+      searchEngine: "uv_searchEngine",
+      cloak: "uv_cloak",
+      bareServer: "uv_bareServer"
+    };
+
+    const views = {
+      home: document.getElementById("viewHome"),
+      browser: document.getElementById("viewBrowser"),
+      settings: document.getElementById("viewSettings")
+    };
+
+    const navButtons = {
+      home: document.getElementById("navHomeBtn"),
+      browser: document.getElementById("navBrowserBtn"),
+      settings: document.getElementById("navSettingsBtn")
+    };
+
+    const uvFrame = document.getElementById("uvFrame");
+    const uvProgress = document.getElementById("uvProgress");
+    const browserAddressInput = document.getElementById("browserAddressInput");
+    const homeSearchInput = document.getElementById("homeSearchInput");
+    const frameOverlay = document.getElementById("frameOverlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayDesc = document.getElementById("overlayDesc");
+    const overlayBareInput = document.getElementById("overlayBareInput");
+    const overlayMsg = document.getElementById("overlayMsg");
+    const homeBareNotice = document.getElementById("homeBareNotice");
+    const searchEngineSelect = document.getElementById("searchEngineSelect");
+    const activeEngineLabel = document.getElementById("activeEngineLabel");
+    const cloakSelect = document.getElementById("cloakSelect");
+    const bareServerInput = document.getElementById("bareServerInput");
+    const bareSettingsMsg = document.getElementById("bareSettingsMsg");
+
+    let bareMuxConnection = null;
+    let activeBareTransportUrl = null;
+    let swReadyPromise = null;
+    let pendingTargetUrl = null;
+
+    function switchView(name) {
+      Object.entries(views).forEach(([key, el]) => {
+        el.classList.toggle("active", key === name);
+      });
+      Object.entries(navButtons).forEach(([key, el]) => {
+        el.classList.toggle("active", key === name);
+      });
     }
 
-    async function loadViaStaticRelay(targetUrl) {
-      browserProgress.classList.add('loading');
-      const relays = [
-        (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-        (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
-      ];
-
-      for (const buildRelay of relays) {
-        try {
-          const res = await fetch(buildRelay(targetUrl), { signal: AbortSignal.timeout(7000) });
-          if (!res.ok) continue;
-          const html = await res.text();
-          if (html && html.length > 0) {
-            proxyFrame.removeAttribute('src');
-            proxyFrame.srcdoc = rewriteStaticHtml(html, targetUrl);
-            return;
-          }
-        } catch {
-          // Try next relay
-        }
-      }
-
-      proxyFrame.removeAttribute('src');
-      proxyFrame.srcdoc = renderStaticSetupPage(targetUrl, 'Public CORS relays were unavailable from this network. Connect your hosted server.js URL above.');
-      browserProgress.classList.remove('loading');
-    }
-
-    function openInProxy(rawInput, fromHistory = false) {
-      const targetUrl = resolveInputToUrl(rawInput);
-      if (!targetUrl) return;
-
+    function normalizeBareUrl(raw) {
+      const trimmed = (raw || "").trim();
+      if (!trimmed) return "";
+      let parsed;
       try {
-        const parsed = new URL(targetUrl);
-        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return;
+        parsed = new URL(trimmed);
       } catch {
-        return;
+        return null;
       }
-
-      if (!fromHistory) {
-        if (proxyHistoryIdx < proxyHistory.length - 1) {
-          proxyHistory.splice(proxyHistoryIdx + 1);
-        }
-        if (proxyHistory[proxyHistoryIdx] !== targetUrl) {
-          proxyHistory.push(targetUrl);
-          proxyHistoryIdx = proxyHistory.length - 1;
-        }
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        return null;
       }
-
-      suppressNextPush = true;
-      browserUrlInput.value = targetUrl;
-      browserEmpty.classList.add('hidden');
-      browserActiveDot.classList.add('visible');
-      browserProgress.classList.add('loading');
-      updateBrowserNavButtons();
-      switchView('browser');
-
-      const customBase = getProxyServerBase();
-      if (customBase) {
-        proxyFrame.removeAttribute('srcdoc');
-        proxyFrame.src = `${customBase}/proxy?url=${encodeURIComponent(targetUrl)}`;
-        return;
+      if (!parsed.pathname.endsWith("/")) {
+        parsed.pathname += "/";
       }
-
-      if (hasServerProxy()) {
-        proxyFrame.removeAttribute('srcdoc');
-        proxyFrame.src = `/proxy?url=${encodeURIComponent(targetUrl)}`;
-        return;
-      }
-
-      proxyFrame.removeAttribute('src');
-      proxyFrame.srcdoc = renderStaticSetupPage(targetUrl, '');
-      browserProgress.classList.remove('loading');
+      return parsed.href;
     }
 
-    proxyFrame.addEventListener('load', () => {
-      browserProgress.classList.remove('loading');
-    });
-
-    window.addEventListener('message', (event) => {
-      const isSameOrigin = event.origin === window.location.origin;
-      const isFrameSource = event.source === proxyFrame.contentWindow;
-      if (!isSameOrigin && !isFrameSource) return;
-
-      const data = event.data;
-      if (!data) return;
-
-      if (data.type === 'cherri-static-nav' && typeof data.url === 'string') {
-        loadViaStaticRelay(data.url);
-        return;
+    function resolveBareServerUrl() {
+      const saved = normalizeBareUrl(localStorage.getItem(STORAGE_KEYS.bareServer));
+      if (saved) return saved;
+      if (window.__UV_LOCAL_SERVER__ === true) {
+        return new URL("bare/", window.location.href).href;
       }
+      return "";
+    }
 
-      if (data.type === 'cherri-try-relay' && typeof data.url === 'string') {
-        loadViaStaticRelay(data.url);
-        return;
-      }
+    function updateBareNoticeUI() {
+      const bareUrl = resolveBareServerUrl();
+      homeBareNotice.classList.toggle("visible", !bareUrl);
+    }
 
-      if (data.type === 'cherri-set-proxy-server' && typeof data.serverUrl === 'string') {
+    function formatInputToUrl(rawInput) {
+      const value = rawInput.trim();
+      if (!value) return "";
+
+      if (/^https?:\/\//i.test(value)) {
         try {
-          const parsed = new URL(data.serverUrl.trim());
-          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-            const clean = parsed.origin + parsed.pathname.replace(/\/+$/, '');
-            localStorage.setItem('cherri_proxyServer', clean);
-            if (proxyServerInput) proxyServerInput.value = clean;
-            if (typeof data.retryUrl === 'string') {
-              openInProxy(data.retryUrl, true);
+          return new URL(value).href;
+        } catch {
+          return "";
+        }
+      }
+
+      // Check domain-like string without spaces
+      if (!/\s/.test(value) && /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}([:/?#].*)?$/.test(value)) {
+        try {
+          return new URL("https://" + value).href;
+        } catch {
+          return "";
+        }
+      }
+
+      const template = localStorage.getItem(STORAGE_KEYS.searchEngine) || searchEngineSelect.value;
+      return template.replace("%s", encodeURIComponent(value));
+    }
+
+    function applyCloak(key) {
+      const cloak = CLOAKS[key] || CLOAKS.none;
+      document.title = cloak.title;
+      document.getElementById("cloakFavicon").setAttribute("href", cloak.icon);
+    }
+
+    function syncSearchEngineLabel() {
+      const selected = searchEngineSelect.options[searchEngineSelect.selectedIndex];
+      if (selected) {
+        activeEngineLabel.textContent = selected.text.replace(/\s*\(.*?\)/, "");
+      }
+    }
+
+    async function ensureServiceWorkerReady() {
+      if (!("serviceWorker" in navigator)) {
+        throw new Error("This browser does not support Service Workers, which Ultraviolet requires.");
+      }
+      if (typeof window.SharedWorker === "undefined") {
+        throw new Error("This browser does not support SharedWorker, which BareMux requires.");
+      }
+
+      if (!swReadyPromise) {
+        swReadyPromise = (async () => {
+          const swUrl = new URL("uv/sw.js", window.location.href).href;
+          const swScope = new URL("uv/", window.location.href).pathname;
+          const reg = await navigator.serviceWorker.register(swUrl, { scope: swScope });
+
+          if (!reg.active) {
+            const candidate = reg.installing || reg.waiting;
+            if (candidate) {
+              await new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => resolve(), 4000);
+                candidate.addEventListener("statechange", () => {
+                  if (candidate.state === "activated") {
+                    clearTimeout(timeout);
+                    resolve();
+                  } else if (candidate.state === "redundant") {
+                    clearTimeout(timeout);
+                    reject(new Error("Ultraviolet service worker failed to activate."));
+                  }
+                });
+              });
             }
           }
-        } catch {
-          // Ignore invalid URL
-        }
+          await navigator.serviceWorker.ready;
+          return reg;
+        })();
+      }
+      return swReadyPromise;
+    }
+
+    async function ensureTransportReady(bareUrl) {
+      const workerUrl = new URL("baremux/worker.js", window.location.href).href;
+      const bareModUrl = new URL("baremod/index.mjs", window.location.href).href;
+
+      if (!bareMuxConnection) {
+        bareMuxConnection = new BareMuxConnection(workerUrl);
+      }
+
+      if (activeBareTransportUrl !== bareUrl) {
+        await bareMuxConnection.setTransport(bareModUrl, [bareUrl]);
+        activeBareTransportUrl = bareUrl;
+      }
+    }
+
+    function showOverlayError(title, message, showBareInputForm = false) {
+      overlayTitle.textContent = title;
+      overlayDesc.textContent = message;
+      document.getElementById("overlayBareForm").style.display = showBareInputForm ? "flex" : "none";
+      overlayMsg.textContent = "";
+      overlayMsg.className = "uv-msg";
+      frameOverlay.classList.add("visible");
+    }
+
+    function hideOverlay() {
+      frameOverlay.classList.remove("visible");
+    }
+
+    async function navigateProxy(rawInput) {
+      const targetUrl = formatInputToUrl(rawInput);
+      if (!targetUrl) return;
+
+      switchView("browser");
+      browserAddressInput.value = targetUrl;
+      pendingTargetUrl = targetUrl;
+
+      const bareUrl = resolveBareServerUrl();
+      if (!bareUrl) {
+        uvProgress.classList.remove("loading");
+        showOverlayError(
+          "Bare v3 Server Required",
+          "GitHub Pages only hosts static files, so Ultraviolet needs a hosted Bare v3 server URL to fetch websites.",
+          true
+        );
         return;
       }
 
-      if (data.type === 'cherri-proxy-nav' && typeof data.url === 'string') {
-        try {
-          const u = new URL(data.url);
-          if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
-        } catch {
-          return;
-        }
+      hideOverlay();
+      uvProgress.classList.add("loading");
 
-        browserUrlInput.value = data.url;
-        if (suppressNextPush) {
-          suppressNextPush = false;
-          if (proxyHistoryIdx >= 0) {
-            proxyHistory[proxyHistoryIdx] = data.url;
-          }
-        } else if (proxyHistory[proxyHistoryIdx] !== data.url) {
-          if (proxyHistoryIdx < proxyHistory.length - 1) {
-            proxyHistory.splice(proxyHistoryIdx + 1);
-          }
-          proxyHistory.push(data.url);
-          proxyHistoryIdx = proxyHistory.length - 1;
-        }
-        updateBrowserNavButtons();
-      }
-    });
-
-    browserBackBtn.addEventListener('click', () => {
-      if (proxyHistoryIdx > 0) {
-        proxyHistoryIdx -= 1;
-        openInProxy(proxyHistory[proxyHistoryIdx], true);
-      }
-    });
-
-    browserFwdBtn.addEventListener('click', () => {
-      if (proxyHistoryIdx < proxyHistory.length - 1) {
-        proxyHistoryIdx += 1;
-        openInProxy(proxyHistory[proxyHistoryIdx], true);
-      }
-    });
-
-    browserReloadBtn.addEventListener('click', () => {
-      if (proxyHistoryIdx >= 0) {
-        openInProxy(proxyHistory[proxyHistoryIdx], true);
-      }
-    });
-
-    browserCloseBtn.addEventListener('click', () => {
-      switchView('home');
-    });
-
-    document.getElementById('browserUrlForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      openInProxy(browserUrlInput.value);
-    });
-
-    document.getElementById('homeSearchForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const raw = document.getElementById('homeSearchInput').value.trim();
-      if (!raw) return;
-      openInProxy(raw);
-    });
-
-    document.getElementById('proxyServerForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const raw = proxyServerInput.value.trim();
-      if (!raw) {
-        localStorage.removeItem('cherri_proxyServer');
-        if (typeof window.showToast === 'function') {
-          window.showToast('success', 'Cleared custom proxy server URL.', 'ri-checkbox-circle-line');
-        }
-        return;
-      }
       try {
-        const u = new URL(raw);
-        if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('Invalid protocol');
-        const clean = u.origin + u.pathname.replace(/\/+$/, '');
-        localStorage.setItem('cherri_proxyServer', clean);
-        proxyServerInput.value = clean;
-        if (typeof window.showToast === 'function') {
-          window.showToast('success', 'Saved proxy server URL!', 'ri-checkbox-circle-line');
+        await ensureServiceWorkerReady();
+        await ensureTransportReady(bareUrl);
+
+        if (!window.__uv$config || typeof window.__uv$config.encodeUrl !== "function") {
+          throw new Error("Ultraviolet configuration did not load.");
+        }
+
+        const encodedPath = window.__uv$config.prefix + window.__uv$config.encodeUrl(targetUrl);
+        uvFrame.src = encodedPath;
+      } catch (err) {
+        uvProgress.classList.remove("loading");
+        swReadyPromise = null;
+        showOverlayError(
+          "Unable to Start Ultraviolet",
+          err instanceof Error ? err.message : "Failed to initialize Ultraviolet service worker.",
+          false
+        );
+      }
+    }
+
+    // Build quick-launch tiles safely via DOM nodes
+    const quickGrid = document.getElementById("quickGrid");
+    SHORTCUTS.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "uv-tile";
+
+      const icon = document.createElement("div");
+      icon.className = "uv-tile-icon";
+      icon.style.background = item.bg;
+      icon.style.color = item.fg;
+      icon.textContent = item.abbr;
+
+      const name = document.createElement("div");
+      name.className = "uv-tile-name";
+      name.textContent = item.name;
+
+      const host = document.createElement("div");
+      host.className = "uv-tile-host";
+      host.textContent = item.host;
+
+      btn.append(icon, name, host);
+      btn.addEventListener("click", () => navigateProxy(item.url));
+      quickGrid.appendChild(btn);
+    });
+
+    // Event bindings
+    document.getElementById("brandHomeBtn").addEventListener("click", () => switchView("home"));
+    navButtons.home.addEventListener("click", () => switchView("home"));
+    navButtons.browser.addEventListener("click", () => switchView("browser"));
+    navButtons.settings.addEventListener("click", () => switchView("settings"));
+
+    document.getElementById("openBareSettingsBtn").addEventListener("click", () => {
+      switchView("settings");
+      bareServerInput.focus();
+    });
+
+    document.getElementById("homeSearchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      navigateProxy(homeSearchInput.value);
+    });
+
+    document.getElementById("browserAddressForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      navigateProxy(browserAddressInput.value);
+    });
+
+    document.getElementById("btnBack").addEventListener("click", () => {
+      try {
+        uvFrame.contentWindow?.history.back();
+      } catch {
+        // ignore cross-origin guard
+      }
+    });
+
+    document.getElementById("btnForward").addEventListener("click", () => {
+      try {
+        uvFrame.contentWindow?.history.forward();
+      } catch {
+        // ignore cross-origin guard
+      }
+    });
+
+    document.getElementById("btnReload").addEventListener("click", () => {
+      try {
+        if (uvFrame.contentWindow && uvFrame.src) {
+          uvProgress.classList.add("loading");
+          uvFrame.contentWindow.location.reload();
         }
       } catch {
-        if (typeof window.showToast === 'function') {
-          window.showToast('error', 'Enter a valid http:// or https:// URL.', 'ri-close-circle-line');
-        }
+        if (pendingTargetUrl) navigateProxy(pendingTargetUrl);
       }
     });
 
-    function renderGrid(containerId, items, query) {
-      const container = document.getElementById(containerId);
-      const q = (query || '').trim().toLowerCase();
-      const filtered = q ? items.filter((item) => item.name.toLowerCase().includes(q)) : items;
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      const wrap = document.querySelector(".uv-frame-wrap");
+      if (!document.fullscreenElement) {
+        wrap.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
 
-      container.innerHTML = '';
-      if (filtered.length === 0) {
-        container.innerHTML = '<p style="opacity:0.7;">No matching entries found.</p>';
+    document.getElementById("btnCloseBrowser").addEventListener("click", () => {
+      uvProgress.classList.remove("loading");
+      switchView("home");
+    });
+
+    uvFrame.addEventListener("load", () => {
+      uvProgress.classList.remove("loading");
+      try {
+        const frameHref = uvFrame.contentWindow?.location?.href || "";
+        const prefix = window.location.origin + (window.__uv$config?.prefix || "");
+        if (prefix && frameHref.startsWith(prefix)) {
+          const encoded = frameHref.slice(prefix.length);
+          const decoded = window.__uv$config.decodeUrl(encoded);
+          if (decoded) {
+            browserAddressInput.value = decoded;
+            pendingTargetUrl = decoded;
+          }
+        }
+      } catch {
+        // keep last known address
+      }
+    });
+
+    document.getElementById("overlayBareForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const normalized = normalizeBareUrl(overlayBareInput.value);
+      if (!normalized) {
+        overlayMsg.textContent = "Please enter a valid http:// or https:// Bare v3 server URL.";
+        overlayMsg.className = "uv-msg err";
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.bareServer, normalized);
+      bareServerInput.value = normalized;
+      updateBareNoticeUI();
+      if (pendingTargetUrl) {
+        navigateProxy(pendingTargetUrl);
+      } else {
+        hideOverlay();
+      }
+    });
+
+    // Settings persistence
+    const savedEngine = localStorage.getItem(STORAGE_KEYS.searchEngine);
+    if (savedEngine && Array.from(searchEngineSelect.options).some((o) => o.value === savedEngine)) {
+      searchEngineSelect.value = savedEngine;
+    }
+    syncSearchEngineLabel();
+
+    searchEngineSelect.addEventListener("change", () => {
+      localStorage.setItem(STORAGE_KEYS.searchEngine, searchEngineSelect.value);
+      syncSearchEngineLabel();
+    });
+
+    const savedCloak = localStorage.getItem(STORAGE_KEYS.cloak) || "none";
+    if (CLOAKS[savedCloak]) {
+      cloakSelect.value = savedCloak;
+      applyCloak(savedCloak);
+    }
+
+    cloakSelect.addEventListener("change", () => {
+      localStorage.setItem(STORAGE_KEYS.cloak, cloakSelect.value);
+      applyCloak(cloakSelect.value);
+    });
+
+    const savedBare = localStorage.getItem(STORAGE_KEYS.bareServer) || "";
+    bareServerInput.value = savedBare;
+
+    document.getElementById("saveBareBtn").addEventListener("click", async () => {
+      const raw = bareServerInput.value.trim();
+      if (!raw) {
+        localStorage.removeItem(STORAGE_KEYS.bareServer);
+        activeBareTransportUrl = null;
+        bareSettingsMsg.textContent = window.__UV_LOCAL_SERVER__
+          ? "Cleared custom URL. Using built-in local Bare v3 endpoint."
+          : "Cleared Bare server URL.";
+        bareSettingsMsg.className = "uv-msg ok";
+        updateBareNoticeUI();
         return;
       }
 
-      const fragment = document.createDocumentFragment();
-      filtered.forEach((item) => {
-        const card = document.createElement('div');
-        card.className = 'item-card';
-        const img = document.createElement('img');
-        img.loading = 'lazy';
-        img.alt = item.name;
-        img.src = item.img || 'assets/img/fav.png';
-        img.onerror = () => { img.src = 'assets/img/fav.png'; };
+      const normalized = normalizeBareUrl(raw);
+      if (!normalized) {
+        bareSettingsMsg.textContent = "Please enter a valid http:// or https:// URL.";
+        bareSettingsMsg.className = "uv-msg err";
+        return;
+      }
 
-        const label = document.createElement('span');
-        label.textContent = item.name;
+      bareServerInput.value = normalized;
+      localStorage.setItem(STORAGE_KEYS.bareServer, normalized);
+      activeBareTransportUrl = null;
+      bareSettingsMsg.textContent = `Saved Bare v3 endpoint: ${normalized}`;
+      bareSettingsMsg.className = "uv-msg ok";
+      updateBareNoticeUI();
+    });
 
-        card.appendChild(img);
-        card.appendChild(label);
+    document.getElementById("testBareBtn").addEventListener("click", async () => {
+      const candidate = bareServerInput.value.trim()
+        ? normalizeBareUrl(bareServerInput.value)
+        : resolveBareServerUrl();
 
-        card.addEventListener('click', () => {
-          if (item.url) {
-            openInProxy(item.url);
-          }
-        });
+      if (!candidate) {
+        bareSettingsMsg.textContent = "Enter a valid Bare v3 URL first to test.";
+        bareSettingsMsg.className = "uv-msg err";
+        return;
+      }
 
-        fragment.appendChild(card);
-      });
-      container.appendChild(fragment);
-    }
+      bareSettingsMsg.textContent = "Testing Bare endpoint...";
+      bareSettingsMsg.className = "uv-msg";
 
-    async function loadCatalogs() {
       try {
-        const [gamesRes, appsRes, partnersRes] = await Promise.all([
-          fetch('assets/json/games.json'),
-          fetch('assets/json/apps.json'),
-          fetch('assets/json/partners.json'),
-        ]);
-        allGames = await gamesRes.json();
-        allApps = await appsRes.json();
-        allPartners = await partnersRes.json();
-
-        document.getElementById('gamesCountPill').textContent = `${allGames.length} Games`;
-        document.getElementById('appsCountPill').textContent = `${allApps.length} Apps`;
-
-        renderGrid('gamesGrid', allGames, '');
-        renderGrid('appsGrid', allApps, '');
-        renderGrid('partnersGrid', allPartners, '');
+        const resp = await fetch(candidate, { signal: AbortSignal.timeout(6000) });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        const info = await resp.json();
+        const versions = Array.isArray(info?.versions) ? info.versions : [];
+        if (!versions.includes("v3")) {
+          throw new Error("Endpoint responded, but Bare v3 was not listed in versions.");
+        }
+        bareSettingsMsg.textContent = `Connected to Bare v3 server (${candidate}).`;
+        bareSettingsMsg.className = "uv-msg ok";
       } catch (err) {
-        console.error('Failed to load catalogs:', err);
+        bareSettingsMsg.textContent = `Connection failed: ${err instanceof Error ? err.message : "Unknown error"}`;
+        bareSettingsMsg.className = "uv-msg err";
       }
+    });
+
+    document.getElementById("resetBareBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEYS.bareServer);
+      bareServerInput.value = "";
+      activeBareTransportUrl = null;
+      bareSettingsMsg.textContent = window.__UV_LOCAL_SERVER__
+        ? "Reset to built-in local Bare v3 endpoint."
+        : "Reset complete. No custom Bare server configured.";
+      bareSettingsMsg.className = "uv-msg ok";
+      updateBareNoticeUI();
+    });
+
+    updateBareNoticeUI();
+
+    // Check URL query ?url=... if launched externally
+    const params = new URLSearchParams(window.location.search);
+    const initialUrl = params.get("url");
+    if (initialUrl) {
+      navigateProxy(initialUrl);
     }
-
-    document.getElementById('gamesFilter').addEventListener('input', (e) => {
-      renderGrid('gamesGrid', allGames, e.target.value);
-    });
-
-    document.getElementById('appsFilter').addEventListener('input', (e) => {
-      renderGrid('appsGrid', allApps, e.target.value);
-    });
-
-    document.addEventListener('themeUpdated', (e) => {
-      document.getElementById('activeThemeLabel').textContent = `Theme: ${e.detail || 'default'}`;
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedTheme = localStorage.getItem('cherri_theme') || 'default';
-      document.getElementById('activeThemeLabel').textContent = `Theme: ${savedTheme}`;
-      if (proxyServerInput) {
-        proxyServerInput.value = getProxyServerBase();
-      }
-      loadCatalogs();
-      if (typeof particlesJS === 'function') {
-        particlesJS.load('particles-js', 'assets/json/config/particles.json');
-      }
-    });
   </script>
 </body>
 

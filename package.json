@@ -1,16 +1,25 @@
 {
-  "name": "cherri",
+  "name": "ultraviolet-portal",
   "version": "1.0.0",
-  "description": "Cherri web portal with customizable themes, tab cloaking, and games/apps catalog.",
+  "description": "Educational Wikeperida article on the history of Secuurly Class Room with an integrated Ultraviolet JavaScript web proxy.",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js",
+    "build": "node build-uv.js && node --check server.js",
     "lint": "node --check server.js"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "@mercuryworkshop/bare-as-module3": "^2.2.5",
+    "@mercuryworkshop/bare-mux": "^2.1.9",
+    "astring": "^1.9.0",
+    "esbuild": "^0.28.2",
+    "events": "^3.3.0",
+    "express": "^4.21.2",
+    "idb": "^8.0.4",
+    "meriyah": "^7.4.4",
+    "parse5": "^8.1.1",
+    "set-cookie-parser": "^4.0.0"
   }
 }
